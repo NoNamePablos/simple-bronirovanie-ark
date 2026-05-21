@@ -1,0 +1,21 @@
+@use './theme';
+@use './base/reset';
+@use './base/typography';
+
+html {
+  min-height: 100%;
+  background: var(--color-app-bg);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--color-app-bg);
+  color: var(--color-app-text);
+  font-family: var(--font-sans);
+}
+
+#app {
+  min-height: 100vh;
+}

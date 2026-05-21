@@ -1,0 +1,21 @@
+@mixin text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin schedule-sticky-layer($z-index) {
+  position: sticky;
+  z-index: $z-index;
+  background: var(--color-app-bg);
+}
+
+@mixin schedule-scrollbar {
+  scrollbar-color: color-mix(in srgb, white 28%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+@mixin focus-ring {
+  outline: 2px solid color-mix(in srgb, var(--color-brand) 70%, white);
+  outline-offset: 2px;
+}
