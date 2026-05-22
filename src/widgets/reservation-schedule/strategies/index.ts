@@ -1,5 +1,5 @@
-export { getCurrentTimeOffset } from './currentTime.strategy'
-export type { CurrentTimeStrategyContext } from './currentTime.strategy'
+export { getCurrentTimeState } from './currentTime.strategy'
+export type { CurrentTimeState, CurrentTimeStrategyContext } from './currentTime.strategy'
 export { getEventCardProps } from './eventAppearance.strategy'
 export { placeScheduleEvents } from './eventPlacement.strategy'
 export { getHiddenContentState } from './hiddenContent.strategy'

@@ -1,6 +1,4 @@
 import type { BookingEvent } from '@/entities/booking'
-import { DESIGN_TOKENS } from '@/shared/config/designTokens'
-import { SCHEDULE_PIXELS_PER_MINUTE } from '../model/schedule.constants'
 
 export interface ScheduleEventRange {
   heightPx: number
@@ -8,7 +6,9 @@ export interface ScheduleEventRange {
 }
 
 export interface InvalidRangeStrategyContext {
+  minEventHeightPx: number
   openingMinutes: number
+  pixelsPerMinute: number
 }
 
 /**
@@ -16,17 +16,17 @@ export interface InvalidRangeStrategyContext {
  * с минимальной безопасной высотой, чтобы таблица не ломалась.
  */
 export const getEventRange = (event: BookingEvent, context: InvalidRangeStrategyContext): ScheduleEventRange => {
-  const topPx = Math.max(event.startMinutes - context.openingMinutes, 0) * SCHEDULE_PIXELS_PER_MINUTE
+  const topPx = Math.max(event.startMinutes - context.openingMinutes, 0) * context.pixelsPerMinute
 
   if (event.isInvalidRange) {
     return {
-      heightPx: DESIGN_TOKENS.minEventHeight,
+      heightPx: context.minEventHeightPx,
       topPx,
     }
   }
 
   return {
-    heightPx: Math.max((event.endMinutes - event.startMinutes) * SCHEDULE_PIXELS_PER_MINUTE, DESIGN_TOKENS.minEventHeight),
+    heightPx: Math.max((event.endMinutes - event.startMinutes) * context.pixelsPerMinute, context.minEventHeightPx),
     topPx,
   }
 }

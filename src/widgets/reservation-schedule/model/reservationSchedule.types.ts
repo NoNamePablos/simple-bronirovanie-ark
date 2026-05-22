@@ -10,6 +10,13 @@ export interface ReservationScheduleGrid {
   widthPx: number
 }
 
+export interface ReservationScheduleScaleConfig {
+  id: string
+  minEventHeightPx: number
+  tableColumnWidthPx: number
+  timeSlotHeightPx: number
+}
+
 export interface ReservationScheduleColumn {
   capacity?: number
   id: string
@@ -32,14 +39,27 @@ export interface ReservationScheduleEvent extends AppEventCardProps {
   zIndex: number
 }
 
+export interface ReservationScheduleCurrentTime {
+  label: string
+  offsetPx: number
+}
+
 export interface ReservationScheduleModel {
   columns: ReservationScheduleColumn[]
-  currentTimeOffsetPx?: number
+  currentTime?: ReservationScheduleCurrentTime
   events: ReservationScheduleEvent[]
   grid: ReservationScheduleGrid
   timeSlots: ReservationScheduleTimeSlot[]
 }
 
 export interface ReservationScheduleProps {
+  decreaseScaleDisabled?: boolean
+  increaseScaleDisabled?: boolean
   model: ReservationScheduleModel
+  showScaleControl?: boolean
+}
+
+export interface ReservationScheduleEmits {
+  decreaseScale: []
+  increaseScale: []
 }

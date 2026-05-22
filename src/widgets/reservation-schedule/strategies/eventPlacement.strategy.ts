@@ -1,8 +1,8 @@
-import type { ReservationScheduleColumn, ReservationScheduleEvent } from '../model/reservationSchedule.types'
+import type { ReservationScheduleColumn, ReservationScheduleEvent, ReservationScheduleScaleConfig } from '../model/reservationSchedule.types'
 import type { BookingEvent } from '@/entities/booking'
 import { DESIGN_TOKENS } from '@/shared/config/designTokens'
 import { getMinutesFromTime } from '@/shared/lib/time'
-import { SCHEDULE_EVENT_GAP, SCHEDULE_INTERSECTION_WINDOW_MINUTES, SCHEDULE_PIXELS_PER_MINUTE } from '../model/schedule.constants'
+import { getSchedulePixelsPerMinute, SCHEDULE_EVENT_GAP, SCHEDULE_INTERSECTION_WINDOW_MINUTES } from '../model/schedule.constants'
 import { getEventCardProps } from './eventAppearance.strategy'
 import { getHiddenContentState } from './hiddenContent.strategy'
 import { getEventRange } from './invalidRange.strategy'
@@ -30,6 +30,8 @@ interface DirectLane {
   widthPx: number
 }
 
+let getFrameDrafts: (events: BookingEvent[], frame: PlacementFrame) => EventPlacementDraft[]
+
 const getPlacementEndMinutes = (event: BookingEvent): number => {
   if (event.isInvalidRange)
     return event.startMinutes + 1
@@ -39,6 +41,14 @@ const getPlacementEndMinutes = (event: BookingEvent): number => {
 
 const isOverlapping = (first: BookingEvent, second: BookingEvent): boolean => {
   return first.startMinutes < getPlacementEndMinutes(second) && second.startMinutes < getPlacementEndMinutes(first)
+}
+
+/**
+ * Правило наложения: событие, которое стартует внутри другого события,
+ * визуально уходит следующим слоем со смещением от родительской карточки.
+ */
+const isStartedInsideEvent = (event: BookingEvent, parentEvent: BookingEvent): boolean => {
+  return parentEvent.startMinutes < event.startMinutes && event.startMinutes < getPlacementEndMinutes(parentEvent)
 }
 
 const groupOverlappingEvents = (events: BookingEvent[]): BookingEvent[][] => {
@@ -93,6 +103,14 @@ const isWithinIntersectionWindow = (first: BookingEvent, second: BookingEvent): 
   return getStartDistanceMinutes(first, second) <= SCHEDULE_INTERSECTION_WINDOW_MINUTES
 }
 
+/**
+ * Правило пересечения: близкие старты в окне +-30 минут делят доступную ширину
+ * на соседние lane, а вложенные наложения продолжают работать внутри lane.
+ */
+const hasCloseStartIntersection = (first: BookingEvent, second: BookingEvent): boolean => {
+  return isOverlapping(first, second) && isWithinIntersectionWindow(first, second)
+}
+
 const createChildFrame = (frame: PlacementFrame): PlacementFrame => ({
   depth: frame.depth + 1,
   leftPx: frame.leftPx + SCHEDULE_EVENT_GAP,
@@ -114,13 +132,17 @@ const hasHorizontalIntersection = (first: EventPlacementDraft, second: EventPlac
   return Math.min(firstRightPx, secondRightPx) - Math.max(first.leftPx, second.leftPx) > 0
 }
 
-const getVisibleContentHeightPx = (draft: EventPlacementDraft, drafts: EventPlacementDraft[], fallbackHeightPx: number): number => {
+const getVisibleContentHeightPx = (
+  draft: EventPlacementDraft,
+  drafts: EventPlacementDraft[],
+  fallbackHeightPx: number,
+  pixelsPerMinute: number,
+): number => {
   const coveringDraft = drafts
     .filter((candidate): boolean => {
       return candidate.event.id !== draft.event.id
         && candidate.zIndex > draft.zIndex
-        && candidate.event.startMinutes > draft.event.startMinutes
-        && candidate.event.startMinutes < getPlacementEndMinutes(draft.event)
+        && isStartedInsideEvent(candidate.event, draft.event)
         && hasHorizontalIntersection(draft, candidate)
     })
     .sort((first, second): number => first.event.startMinutes - second.event.startMinutes)[0]
@@ -131,7 +153,7 @@ const getVisibleContentHeightPx = (draft: EventPlacementDraft, drafts: EventPlac
 
   return Math.min(
     fallbackHeightPx,
-    Math.max((coveringStartMinutes - draft.event.startMinutes) * SCHEDULE_PIXELS_PER_MINUTE, 0),
+    Math.max((coveringStartMinutes - draft.event.startMinutes) * pixelsPerMinute, 0),
   )
 }
 
@@ -236,9 +258,9 @@ const getRootLaneDrafts = (events: BookingEvent[], firstBatch: BookingEvent[], f
   return drafts
 }
 
-const shouldUseFullWidthRoot = (events: BookingEvent[], firstBatch: BookingEvent[]): boolean => {
-  if (firstBatch.length !== 1)
-    return false
+const shouldSplitRootByStartIntersection = (events: BookingEvent[], firstBatch: BookingEvent[]): boolean => {
+  if (firstBatch.length > 1)
+    return true
 
   const rootEvent = firstBatch[0]
   const nextOverlappingEvent = events
@@ -246,12 +268,12 @@ const shouldUseFullWidthRoot = (events: BookingEvent[], firstBatch: BookingEvent
     .sort(getEventSortPriority)[0]
 
   if (!nextOverlappingEvent)
-    return true
+    return false
 
-  return !isWithinIntersectionWindow(rootEvent, nextOverlappingEvent)
+  return hasCloseStartIntersection(rootEvent, nextOverlappingEvent)
 }
 
-function getConnectedGroupDrafts(events: BookingEvent[], frame: PlacementFrame): EventPlacementDraft[] {
+const getConnectedGroupDrafts = (events: BookingEvent[], frame: PlacementFrame): EventPlacementDraft[] => {
   const sortedEvents = [...events].sort(getEventSortPriority)
   const firstStartMinutes = sortedEvents[0]?.startMinutes
 
@@ -260,7 +282,7 @@ function getConnectedGroupDrafts(events: BookingEvent[], frame: PlacementFrame):
 
   const firstBatch = sortedEvents.filter((event): boolean => event.startMinutes === firstStartMinutes)
 
-  if (!shouldUseFullWidthRoot(sortedEvents, firstBatch)) {
+  if (shouldSplitRootByStartIntersection(sortedEvents, firstBatch)) {
     return firstBatch.length > 1
       ? getRootLaneDrafts(sortedEvents, firstBatch, frame)
       : getPeerLaneDrafts(sortedEvents, frame)
@@ -277,7 +299,7 @@ function getConnectedGroupDrafts(events: BookingEvent[], frame: PlacementFrame):
   ]
 }
 
-function getFrameDrafts(events: BookingEvent[], frame: PlacementFrame): EventPlacementDraft[] {
+getFrameDrafts = (events: BookingEvent[], frame: PlacementFrame): EventPlacementDraft[] => {
   return groupOverlappingEvents(events)
     .flatMap((eventGroup): EventPlacementDraft[] => {
       return getConnectedGroupDrafts(eventGroup, frame)
@@ -302,23 +324,33 @@ const mapEventsByTableId = (events: BookingEvent[]): Map<string, BookingEvent[]>
  * Правила повторяют макет: раннее событие остается основным слоем,
  * а близкие пересечения делятся на равные lane внутри текущего слоя.
  */
-export const placeScheduleEvents = (events: BookingEvent[], columns: ReservationScheduleColumn[], openingTime: string): ReservationScheduleEvent[] => {
+export const placeScheduleEvents = (
+  events: BookingEvent[],
+  columns: ReservationScheduleColumn[],
+  openingTime: string,
+  scale: ReservationScheduleScaleConfig,
+): ReservationScheduleEvent[] => {
   const openingMinutes = getMinutesFromTime(openingTime)
   const eventsByTableId = mapEventsByTableId(events)
+  const pixelsPerMinute = getSchedulePixelsPerMinute(scale)
 
   return columns.flatMap((column, columnIndex): ReservationScheduleEvent[] => {
     const tableEvents = eventsByTableId.get(column.id) ?? []
-    const columnLeftPx = DESIGN_TOKENS.timeAxisWidth + columnIndex * DESIGN_TOKENS.tableColumnWidth
+    const columnLeftPx = DESIGN_TOKENS.timeAxisWidth + columnIndex * scale.tableColumnWidthPx
     const drafts = getFrameDrafts(tableEvents, {
       depth: 0,
       leftPx: columnLeftPx,
-      widthPx: DESIGN_TOKENS.tableColumnWidth,
+      widthPx: scale.tableColumnWidthPx,
     })
 
     return drafts.map((draft): ReservationScheduleEvent => {
-      const range = getEventRange(draft.event, { openingMinutes })
+      const range = getEventRange(draft.event, {
+        minEventHeightPx: scale.minEventHeightPx,
+        openingMinutes,
+        pixelsPerMinute,
+      })
       const eventCardProps = getEventCardProps(draft.event)
-      const visibleContentHeightPx = getVisibleContentHeightPx(draft, drafts, range.heightPx)
+      const visibleContentHeightPx = getVisibleContentHeightPx(draft, drafts, range.heightPx, pixelsPerMinute)
 
       return {
         ...eventCardProps,

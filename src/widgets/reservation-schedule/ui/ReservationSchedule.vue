@@ -1,13 +1,24 @@
 <script setup lang="ts">
-import type { ReservationScheduleProps } from '../model/reservationSchedule.types'
-import { computed } from 'vue'
-import { AppEventCard } from '@/shared/ui'
+import type { ReservationScheduleEmits, ReservationScheduleProps } from '../model/reservationSchedule.types'
+import { computed, ref } from 'vue'
+import { AppEventCard, AppScaleControl } from '@/shared/ui'
+import { useScheduleCanvasDrag } from '../controller/useScheduleCanvasDrag'
+import { useScheduleScrollbar } from '../controller/useScheduleScrollbar'
 
 defineOptions({
   name: 'ReservationSchedule',
 })
 
-const props = defineProps<ReservationScheduleProps>()
+const props = withDefaults(defineProps<ReservationScheduleProps>(), {
+  decreaseScaleDisabled: false,
+  increaseScaleDisabled: false,
+  showScaleControl: false,
+})
+
+const emit = defineEmits<ReservationScheduleEmits>()
+
+const viewportRef = ref<HTMLElement | null>(null)
+const gridRef = ref<HTMLElement | null>(null)
 
 const scheduleGridStyle = computed<Record<string, string>>(() => {
   return {
@@ -17,6 +28,41 @@ const scheduleGridStyle = computed<Record<string, string>>(() => {
     '--schedule-time-axis-width': `${props.model.grid.timeAxisWidthPx}px`,
     'width': `${props.model.grid.widthPx}px`,
   }
+})
+
+const scheduleGridWidth = computed<number>(() => props.model.grid.widthPx)
+const scheduleScrollStep = computed<number>(() => props.model.grid.tableColumnWidthPx)
+
+const {
+  handleScrollbarKeydown,
+  handleScrollbarThumbPointerDown,
+  handleScrollbarThumbPointerMove,
+  handleScrollbarThumbPointerUp,
+  handleScrollbarTrackPointerDown,
+  handleViewportScroll,
+  hasScrollableContent,
+  scrollbarAriaValueMax,
+  scrollbarAriaValueNow,
+  scrollbarMetrics,
+  scrollbarThumbRef,
+  scrollbarThumbStyle,
+  scrollbarTrackRef,
+  setViewportScroll,
+} = useScheduleScrollbar({
+  contentWidth: scheduleGridWidth,
+  gridRef,
+  scrollStepPx: scheduleScrollStep,
+  viewportRef,
+})
+
+const {
+  handleCanvasPointerDown,
+  handleCanvasPointerMove,
+  scheduleClass,
+  stopCanvasDrag,
+} = useScheduleCanvasDrag({
+  setViewportScroll,
+  viewportRef,
 })
 
 const getTableHeaderStyle = (columnIndex: number): Record<string, string> => ({
@@ -64,15 +110,42 @@ const getEventAriaLabel = (event: ReservationScheduleProps['model']['events'][nu
     .join(', ')
 }
 
-const currentTimeStyle = computed<Record<string, string>>(() => ({
-  top: `${props.model.currentTimeOffsetPx ?? 0}px`,
+const currentTimeLabelStyle = computed<Record<string, string>>(() => ({
+  left: `${scrollbarMetrics.value.scrollLeft}px`,
+  top: `${props.model.currentTime?.offsetPx ?? 0}px`,
 }))
+
+const currentTimeLineStyle = computed<Record<string, string>>(() => ({
+  left: `${scrollbarMetrics.value.scrollLeft + props.model.grid.timeAxisWidthPx}px`,
+  top: `${props.model.currentTime?.offsetPx ?? 0}px`,
+}))
+
+const handleDecreaseScale = (): void => {
+  emit('decreaseScale')
+}
+
+const handleIncreaseScale = (): void => {
+  emit('increaseScale')
+}
 </script>
 
 <template>
-  <section class="reservation-schedule">
-    <div class="reservation-schedule__viewport">
+  <section
+    class="reservation-schedule"
+    :class="scheduleClass"
+  >
+    <div
+      ref="viewportRef"
+      class="reservation-schedule__viewport"
+      @pointercancel="stopCanvasDrag"
+      @pointerdown="handleCanvasPointerDown"
+      @pointerleave="stopCanvasDrag"
+      @pointermove="handleCanvasPointerMove"
+      @pointerup="stopCanvasDrag"
+      @scroll="handleViewportScroll"
+    >
       <div
+        ref="gridRef"
         class="reservation-schedule__grid"
         :style="scheduleGridStyle"
       >
@@ -116,9 +189,16 @@ const currentTimeStyle = computed<Record<string, string>>(() => ({
             :style="getColumnLineStyle(columnIndex)"
           />
           <span
-            v-if="props.model.currentTimeOffsetPx !== undefined"
+            v-if="props.model.currentTime"
+            class="reservation-schedule__current-time-label"
+            :style="currentTimeLabelStyle"
+          >
+            {{ props.model.currentTime.label }}
+          </span>
+          <span
+            v-if="props.model.currentTime"
             class="reservation-schedule__current-time"
-            :style="currentTimeStyle"
+            :style="currentTimeLineStyle"
           />
 
           <AppEventCard
@@ -147,6 +227,44 @@ const currentTimeStyle = computed<Record<string, string>>(() => ({
         </div>
       </div>
     </div>
+
+    <div
+      aria-label="Горизонтальная прокрутка расписания"
+      :aria-valuemax="scrollbarAriaValueMax"
+      aria-valuemin="0"
+      :aria-valuenow="scrollbarAriaValueNow"
+      class="reservation-schedule__scrollbar"
+      :class="{ 'reservation-schedule__scrollbar--disabled': !hasScrollableContent }"
+      role="scrollbar"
+      tabindex="0"
+      @keydown="handleScrollbarKeydown"
+    >
+      <div
+        ref="scrollbarTrackRef"
+        class="reservation-schedule__scrollbar-track"
+        @pointerdown="handleScrollbarTrackPointerDown"
+      >
+        <span
+          ref="scrollbarThumbRef"
+          class="reservation-schedule__scrollbar-thumb"
+          :style="scrollbarThumbStyle"
+          @pointercancel="handleScrollbarThumbPointerUp"
+          @pointerdown.stop="handleScrollbarThumbPointerDown"
+          @pointermove="handleScrollbarThumbPointerMove"
+          @pointerup="handleScrollbarThumbPointerUp"
+        />
+      </div>
+    </div>
+
+    <AppScaleControl
+      v-if="props.showScaleControl"
+      class="reservation-schedule__scale"
+      :decrease-disabled="props.decreaseScaleDisabled"
+      :increase-disabled="props.increaseScaleDisabled"
+      label="Размер"
+      @decrease="handleDecreaseScale"
+      @increase="handleIncreaseScale"
+    />
   </section>
 </template>
 

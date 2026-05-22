@@ -12,13 +12,17 @@ defineOptions({
 
 const {
   dates,
+  decreaseScheduleScale,
   isError,
   isLoading,
   errorMessage,
   hasVisibleColumns,
+  increaseScheduleScale,
   isSuccess,
   restaurantName,
   scheduleModel,
+  scheduleScaleDecreaseDisabled,
+  scheduleScaleIncreaseDisabled,
   searchValue,
   selectDate,
   selectedDateId,
@@ -81,7 +85,12 @@ const {
       <ReservationSchedule
         v-if="isSuccess && hasVisibleColumns"
         class="bookings-page__schedule"
+        :decrease-scale-disabled="scheduleScaleDecreaseDisabled"
+        :increase-scale-disabled="scheduleScaleIncreaseDisabled"
         :model="scheduleModel"
+        show-scale-control
+        @decrease-scale="decreaseScheduleScale"
+        @increase-scale="increaseScheduleScale"
       />
 
       <p

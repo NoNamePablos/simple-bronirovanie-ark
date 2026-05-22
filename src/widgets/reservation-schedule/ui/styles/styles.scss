@@ -1,12 +1,31 @@
 .reservation-schedule {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   height: calc(100vh - #{$size-schedule-viewport-offset});
   overflow: hidden;
 
-  &__viewport {
-    @include schedule-scrollbar;
+  &--dragging,
+  &--dragging * {
+    cursor: grabbing;
+    user-select: none;
+  }
 
-    height: 100%;
+  &__viewport {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: auto;
+    cursor: grab;
+    scrollbar-width: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
   }
 
   &__grid {
@@ -85,7 +104,8 @@
 
   &__row-line,
   &__column-line,
-  &__current-time {
+  &__current-time,
+  &__current-time-label {
     position: absolute;
     display: block;
   }
@@ -106,26 +126,95 @@
 
   &__current-time {
     right: 0;
-    left: var(--schedule-time-axis-width);
     z-index: 2;
     height: 1px;
     background: var(--color-event-warning);
   }
 
+  &__current-time-label {
+    @include font-caption;
+
+    z-index: 3;
+    width: var(--schedule-time-axis-width);
+    padding-left: $space-xs;
+    color: var(--color-event-warning);
+    pointer-events: none;
+    background: var(--color-app-bg);
+    transform: translateY(-50%);
+  }
+
+  &__scrollbar {
+    position: absolute;
+    right: calc(#{$size-scale-control-width} + #{$space-5xl} + #{$space-3xl});
+    bottom: $space-m;
+    left: calc(#{$size-schedule-time-axis} + #{$space-5xl});
+    z-index: 11;
+    height: 18px;
+    padding: 6px 0;
+    outline: none;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--disabled {
+      pointer-events: none;
+      opacity: 0.56;
+    }
+  }
+
+  &__scrollbar-track {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    cursor: pointer;
+    background: rgb(64 64 64);
+    border-radius: 999px;
+  }
+
+  &__scrollbar-thumb {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    min-width: 48px;
+    cursor: grab;
+    background: rgb(151 151 151);
+    border-radius: 999px;
+    transition: background var(--transition-fast);
+
+    &:hover {
+      background: rgb(176 176 176);
+    }
+
+    &:active {
+      cursor: grabbing;
+      background: rgb(196 196 196);
+    }
+  }
+
+  &__scale {
+    position: absolute;
+    right: $space-3xl;
+    bottom: $space-4xl;
+    z-index: 12;
+  }
+
   &__event {
     position: absolute;
     z-index: 2;
+    cursor: pointer;
     pointer-events: auto;
-    transition: width var(--transition-card);
-    will-change: width;
+    transition:
+      width var(--transition-card),
+      min-width var(--transition-card);
+    will-change: min-width, width;
 
     &:hover,
     &:focus-visible,
     &:focus-within {
       z-index: var(--schedule-event-hover-z-index) !important;
-      width: max-content !important;
-      min-width: var(--schedule-event-base-width);
-      max-width: var(--schedule-event-hover-max-width);
+      width: var(--schedule-event-hover-max-width) !important;
+      min-width: var(--schedule-event-hover-max-width);
       outline: none;
     }
   }

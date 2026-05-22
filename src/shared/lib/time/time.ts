@@ -20,7 +20,7 @@ export const getMinutesFromIso = (dateTime: string): number => {
 export const formatMinutesAsTime = (minutes: number): string => {
   const normalizedMinutes = Math.max(minutes, 0)
   const hours = Math.floor(normalizedMinutes / 60)
-  const restMinutes = normalizedMinutes % 60
+  const restMinutes = Math.floor(normalizedMinutes) % 60
 
   return `${hours.toString().padStart(2, '0')}:${restMinutes.toString().padStart(2, '0')}`
 }
@@ -31,16 +31,18 @@ export const formatIsoTimeRange = (startTime: string, endTime: string): string =
   return `${formatIsoTime(startTime)}-${formatIsoTime(endTime)}`
 }
 
-export const getCurrentMinutesInTimezone = (timezone: string): number => {
+export const getCurrentMinutesInTimezone = (timezone: string, currentDate = new Date()): number => {
   const parts = new Intl.DateTimeFormat('en-US', {
     hour: '2-digit',
     hourCycle: 'h23',
     minute: '2-digit',
+    second: '2-digit',
     timeZone: timezone,
-  }).formatToParts(new Date())
+  }).formatToParts(currentDate)
 
   const hours = Number(parts.find((part): boolean => part.type === 'hour')?.value ?? 0)
   const minutes = Number(parts.find((part): boolean => part.type === 'minute')?.value ?? 0)
+  const seconds = Number(parts.find((part): boolean => part.type === 'second')?.value ?? 0)
 
-  return hours * 60 + minutes
+  return hours * 60 + minutes + seconds / 60
 }

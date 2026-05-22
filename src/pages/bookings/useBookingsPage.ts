@@ -1,11 +1,17 @@
 import type { ComputedRef, Ref } from 'vue'
 import type { DateSwitcherItem } from '@/features/date-switcher'
 import type { ZoneFilterItem } from '@/features/zone-filter'
-import type { ReservationScheduleModel } from '@/widgets/reservation-schedule'
+import type { ReservationScheduleModel, ReservationScheduleScaleConfig } from '@/widgets/reservation-schedule'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref } from 'vue'
 import { useBookingStore } from '@/entities/booking'
-import { useScheduleController } from '@/widgets/reservation-schedule'
+import {
+  getScheduleScaleConfig,
+  SCHEDULE_DEFAULT_SCALE_INDEX,
+  SCHEDULE_MAX_SCALE_INDEX,
+  SCHEDULE_MIN_SCALE_INDEX,
+  useScheduleController,
+} from '@/widgets/reservation-schedule'
 
 interface BookingsPageController {
   dates: ComputedRef<DateSwitcherItem[]>
@@ -16,7 +22,11 @@ interface BookingsPageController {
   isSuccess: ComputedRef<boolean>
   restaurantName: ComputedRef<string>
   scheduleModel: ComputedRef<ReservationScheduleModel>
+  scheduleScaleDecreaseDisabled: ComputedRef<boolean>
+  scheduleScaleIncreaseDisabled: ComputedRef<boolean>
   searchValue: Ref<string>
+  decreaseScheduleScale: () => void
+  increaseScheduleScale: () => void
   selectDate: (id: string) => void
   selectedDateId: ComputedRef<string>
   selectedZoneIds: Ref<string[]>
@@ -55,6 +65,7 @@ export const useBookingsPage = (): BookingsPageController => {
   } = storeToRefs(bookingStore)
 
   const searchValue = ref<string>('')
+  const scheduleScaleIndex = ref<number>(SCHEDULE_DEFAULT_SCALE_INDEX)
 
   onMounted((): void => {
     void bookingStore.loadBookings()
@@ -83,16 +94,23 @@ export const useBookingsPage = (): BookingsPageController => {
 
   const restaurantName = computed<string>(() => restaurant.value?.name ?? '')
 
+  const scheduleScale = computed<ReservationScheduleScaleConfig>(() => getScheduleScaleConfig(scheduleScaleIndex.value))
+
   const { model: scheduleModel } = useScheduleController({
     currentDayId,
     events: eventsForSelectedDay,
     restaurant,
+    scale: scheduleScale,
     searchValue,
     selectedDayId: selectedDateId,
     tables: visibleTables,
   })
 
   const hasVisibleColumns = computed<boolean>(() => scheduleModel.value.columns.length > 0)
+
+  const scheduleScaleDecreaseDisabled = computed<boolean>(() => scheduleScaleIndex.value <= SCHEDULE_MIN_SCALE_INDEX)
+
+  const scheduleScaleIncreaseDisabled = computed<boolean>(() => scheduleScaleIndex.value >= SCHEDULE_MAX_SCALE_INDEX)
 
   const selectDate = (id: string): void => {
     bookingStore.selectDay(id)
@@ -106,15 +124,27 @@ export const useBookingsPage = (): BookingsPageController => {
     searchValue.value = value
   }
 
+  const decreaseScheduleScale = (): void => {
+    scheduleScaleIndex.value = Math.max(SCHEDULE_MIN_SCALE_INDEX, scheduleScaleIndex.value - 1)
+  }
+
+  const increaseScheduleScale = (): void => {
+    scheduleScaleIndex.value = Math.min(SCHEDULE_MAX_SCALE_INDEX, scheduleScaleIndex.value + 1)
+  }
+
   return {
     dates,
+    decreaseScheduleScale,
     errorMessage,
     hasVisibleColumns,
+    increaseScheduleScale,
     isError,
     isLoading,
     isSuccess,
     restaurantName,
     scheduleModel,
+    scheduleScaleDecreaseDisabled,
+    scheduleScaleIncreaseDisabled,
     searchValue,
     selectDate,
     selectedDateId,
