@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import type { ClassValue } from 'clsx'
 import type { AppDatePickerEmits, AppDatePickerProps } from './appDatePicker.types'
 import { computed, useAttrs } from 'vue'
-import { cn } from '@/shared/lib/class-names'
-import { appDatePickerVariants } from './appDatePicker.constants'
 
 defineOptions({
   name: 'AppDatePicker',
@@ -26,10 +23,7 @@ const buttonAttrs = computed<Record<string, unknown>>(() => {
   return restAttrs
 })
 
-const buttonClass = computed<string>(() => cn(
-  appDatePickerVariants({ appearance: props.appearance }),
-  attrs.class as ClassValue,
-))
+const buttonAppearanceClass = computed<string>(() => `app-date-picker--${props.appearance}`)
 
 const handleClick = (): void => {
   emit('select')
@@ -38,17 +32,22 @@ const handleClick = (): void => {
 
 <template>
   <button
-    :class="buttonClass"
+    class="app-date-picker"
+    :class="[buttonAppearanceClass, attrs.class]"
     :disabled="props.disabled"
     :type="props.type"
     v-bind="buttonAttrs"
     @click="handleClick"
   >
-    <span class="text-[11px] leading-[14px] font-semibold">
+    <span class="app-date-picker__date">
       {{ props.date }}
     </span>
-    <span class="text-[11px] leading-[14px] font-normal">
+    <span class="app-date-picker__weekday">
       {{ props.weekday }}
     </span>
   </button>
 </template>
+
+<style scoped lang="scss">
+@import './styles/styles.scss';
+</style>

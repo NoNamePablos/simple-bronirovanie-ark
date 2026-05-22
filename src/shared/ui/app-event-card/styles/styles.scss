@@ -1,0 +1,150 @@
+.app-event-card {
+  $root: &;
+
+  position: relative;
+  display: flex;
+  width: $size-event-card;
+  height: $size-event-card;
+  overflow: hidden;
+  color: var(--color-app-text);
+  text-align: left;
+  border-radius: var(--radius-card);
+  box-shadow: none;
+
+  &--order {
+    background: color-mix(in srgb, var(--color-event-order) 15%, transparent);
+
+    #{$root}__border {
+      background: var(--color-event-order);
+    }
+  }
+
+  &--booking {
+    background: color-mix(in srgb, var(--color-event-booking) 15%, transparent);
+
+    #{$root}__border {
+      background: var(--color-event-booking);
+    }
+  }
+
+  &--queue {
+    background: color-mix(in srgb, var(--color-event-queue) 15%, transparent);
+
+    #{$root}__border {
+      background: var(--color-event-queue);
+    }
+  }
+
+  &--banquet {
+    background: color-mix(in srgb, var(--color-event-banquet) 15%, transparent);
+
+    #{$root}__border {
+      background: var(--color-event-banquet);
+    }
+  }
+
+  &--revealable {
+    backdrop-filter: blur(0);
+    -webkit-backdrop-filter: blur(0);
+
+    &:hover,
+    &:focus-visible,
+    &:focus-within {
+      backdrop-filter: blur(var(--blur-event-card-hover));
+      -webkit-backdrop-filter: blur(var(--blur-event-card-hover));
+
+      #{$root}__compact-hint {
+        display: none;
+      }
+
+      #{$root}__reveal-line {
+        display: flex;
+      }
+    }
+  }
+
+  &__border {
+    width: $size-event-border;
+    flex-shrink: 0;
+  }
+
+  &__content {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    padding: $space-xxs $space-xs;
+  }
+
+  &__number {
+    @include font-event-number;
+    @include text-truncate;
+  }
+
+  &__title {
+    @include font-event-title;
+
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: $space-xs;
+    max-height: 28px;
+    overflow: hidden;
+  }
+
+  &__title-name {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__title-count {
+    flex: none;
+  }
+
+  &__badge-line {
+    display: flex;
+    gap: $space-xxs;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  &__badge {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  &__phone {
+    @include font-event-text;
+
+    display: flex;
+    align-items: center;
+  }
+
+  &__phone-icon {
+    margin-right: $space-xxs;
+  }
+
+  &__text,
+  &__time {
+    @include font-event-text;
+    @include text-truncate;
+  }
+
+  &__compact-hint {
+    @include font-event-text;
+
+    flex: none;
+    color: var(--color-app-text);
+
+    &--phone {
+      margin-left: $space-xxs;
+    }
+  }
+
+  &__reveal-line {
+    display: none;
+  }
+}

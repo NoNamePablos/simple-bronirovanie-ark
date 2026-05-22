@@ -8,7 +8,7 @@ html {
 }
 
 body {
-  min-width: 320px;
+  min-width: $size-page-min-width;
   min-height: 100vh;
   margin: 0;
   background: var(--color-app-bg);

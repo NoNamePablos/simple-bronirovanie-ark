@@ -1,0 +1,42 @@
+$size-page-min-width: 320px;
+$size-header-height: 44px;
+$size-header-search-width: 258px;
+$size-header-logout-width: 66px;
+$size-breakpoint-sm: 640px;
+
+$size-button-l: 56px;
+$size-button-m: 44px;
+$size-button-s: 32px;
+$size-button-xs: 24px;
+
+$size-input-l: 56px;
+$size-input-m: 44px;
+$size-input-s: 28px;
+
+$size-date-picker-min-width: 66px;
+$size-date-picker-height: 36px;
+
+$size-icon-m: 24px;
+$size-icon-s: 16px;
+$size-icon-xs: 12px;
+
+$size-schedule-viewport-offset: 265px;
+$size-schedule-header-height: 48px;
+$size-schedule-time-axis: 52px;
+$size-schedule-column: 80px;
+$size-schedule-slot-height: 40px;
+$size-event-card: 80px;
+$size-event-border: 2px;
+$size-scale-control-width: 89px;
+
+$size-vars: (
+  size-header-height: $size-header-height,
+  size-schedule-viewport-offset: $size-schedule-viewport-offset,
+  size-schedule-header-height: $size-schedule-header-height,
+  size-schedule-time-axis: $size-schedule-time-axis,
+  size-schedule-column: $size-schedule-column,
+  size-schedule-slot-height: $size-schedule-slot-height,
+  size-event-card: $size-event-card,
+  spacing-table-column: $size-schedule-column,
+  spacing-time-slot: $size-schedule-slot-height,
+);

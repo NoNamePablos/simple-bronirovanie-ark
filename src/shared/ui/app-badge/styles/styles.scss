@@ -1,0 +1,33 @@
+.app-badge {
+  @include font-badge;
+
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: $size-icon-xs;
+  padding: 0 $space-xxs;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &--neutral {
+    color: var(--color-app-text);
+    background: color-mix(in srgb, white 12%, transparent);
+  }
+
+  &--primary {
+    color: var(--color-app-text);
+    background: var(--color-brand);
+  }
+
+  &--primary-reserve {
+    color: var(--color-event-queue);
+    background: color-mix(in srgb, var(--color-event-queue) 10%, transparent);
+  }
+
+  &--success {
+    color: var(--color-app-text);
+    background: var(--color-badge-success-bg);
+  }
+}

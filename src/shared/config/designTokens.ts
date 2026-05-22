@@ -1,9 +1,9 @@
 export const DESIGN_TOKENS = {
-  headerHeight: 56,
+  headerHeight: 44,
   minEventHeight: 32,
   overlapOffset: 4,
   tableColumnWidth: 80,
-  timeAxisWidth: 72,
+  timeAxisWidth: 52,
   timeSlotHeight: 40,
 } as const
 

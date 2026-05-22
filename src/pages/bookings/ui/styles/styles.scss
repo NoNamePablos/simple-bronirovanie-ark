@@ -1,0 +1,179 @@
+.bookings-page-skeleton {
+  &__block,
+  &__event-line {
+    position: relative;
+    overflow: hidden;
+    background: color-mix(in srgb, white 10%, transparent);
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, white 14%, transparent), transparent);
+      transform: translateX(-100%);
+      animation: bookings-page-skeleton-shimmer 1.25s ease-in-out infinite;
+    }
+  }
+
+  &__label {
+    @include font-caption;
+
+    margin-top: $space-2xl;
+    color: var(--color-text-secondary);
+  }
+
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-m;
+    margin-top: $space-xs;
+  }
+
+  &__date-block {
+    height: $size-date-picker-height;
+    border-radius: $radius-control;
+  }
+
+  &__zone-block {
+    height: $size-button-xs;
+    border-radius: var(--radius-card);
+  }
+
+  &__schedule {
+    height: calc(100vh - #{$size-schedule-viewport-offset});
+    margin-top: $space-page-schedule-gap;
+    margin-right: -$space-3xl;
+    margin-left: -$space-3xl;
+    overflow: hidden;
+  }
+
+  &__viewport {
+    @include schedule-scrollbar;
+
+    height: 100%;
+    overflow: hidden;
+  }
+
+  &__grid {
+    position: relative;
+    display: grid;
+    min-width: 100%;
+  }
+
+  &__corner {
+    grid-column: 1;
+    grid-row: 1;
+    border-bottom: 1px solid var(--color-grid-line);
+  }
+
+  &__table-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--color-grid-line);
+  }
+
+  &__table-name {
+    width: 44px;
+    height: 14px;
+    border-radius: var(--radius-card);
+  }
+
+  &__table-zone {
+    width: 32px;
+    height: 10px;
+    margin-top: $space-xs;
+    border-radius: var(--radius-card);
+  }
+
+  &__time-cell {
+    @include font-caption;
+
+    display: flex;
+    align-items: flex-start;
+    padding-left: $space-3xl;
+    color: var(--color-text-muted);
+  }
+
+  &__canvas {
+    position: relative;
+    z-index: 1;
+    grid-column: 1 / -1;
+    grid-row: 2 / -1;
+  }
+
+  &__row-line,
+  &__column-line {
+    position: absolute;
+    display: block;
+    background: var(--color-grid-line);
+  }
+
+  &__row-line {
+    right: 0;
+    left: $size-schedule-time-axis;
+    height: 1px;
+  }
+
+  &__column-line {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
+
+  &__event {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+    padding: 5px 4px 4px 7px;
+    overflow: hidden;
+    background: color-mix(in srgb, white 8%, transparent);
+    border-left: $size-event-border solid color-mix(in srgb, white 30%, transparent);
+    border-radius: var(--radius-card);
+
+    &--order {
+      background: color-mix(in srgb, var(--color-event-order) 16%, transparent);
+      border-left-color: var(--color-event-order);
+    }
+
+    &--booking {
+      background: color-mix(in srgb, var(--color-event-booking) 16%, transparent);
+      border-left-color: var(--color-event-booking);
+    }
+
+    &--queue {
+      background: color-mix(in srgb, var(--color-event-queue) 16%, transparent);
+      border-left-color: var(--color-event-queue);
+    }
+
+    &--banquet {
+      background: color-mix(in srgb, var(--color-event-banquet) 16%, transparent);
+      border-left-color: var(--color-event-banquet);
+    }
+  }
+
+  &__event-line {
+    height: 8px;
+    border-radius: 2px;
+
+    &--title {
+      width: 36px;
+    }
+
+    &--badge {
+      width: 44px;
+    }
+
+    &--time {
+      width: 64px;
+    }
+  }
+}
+
+@keyframes bookings-page-skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}

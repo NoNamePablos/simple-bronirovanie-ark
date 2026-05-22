@@ -16,7 +16,7 @@ const handleSelect = (id: string): void => {
 </script>
 
 <template>
-  <div class="flex flex-wrap gap-2">
+  <div class="date-switcher">
     <AppDatePicker
       v-for="date in props.dates"
       :key="date.id"
@@ -27,3 +27,7 @@ const handleSelect = (id: string): void => {
     />
   </div>
 </template>
+
+<style scoped lang="scss">
+@import './styles/styles.scss';
+</style>

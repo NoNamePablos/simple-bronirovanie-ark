@@ -1,0 +1,50 @@
+.bookings-page {
+  min-height: 100vh;
+  overflow: hidden;
+  color: var(--color-app-text);
+  background: var(--color-app-bg);
+
+  &__content {
+    padding-top: $space-5xl;
+  }
+
+  &__filters {
+    padding: 0 $space-3xl;
+  }
+
+  &__title {
+    @include font-page-title;
+
+    color: var(--color-app-text);
+  }
+
+  &__error {
+    @include font-body-xs;
+
+    margin-top: $space-4xl;
+    color: var(--color-event-warning);
+  }
+
+  &__label {
+    @include font-caption;
+
+    margin-top: $space-2xl;
+    color: var(--color-text-secondary);
+  }
+
+  &__control {
+    margin-top: $space-xs;
+  }
+
+  &__schedule {
+    margin-top: $space-page-schedule-gap;
+  }
+
+  &__empty {
+    @include font-body-xs;
+
+    margin-top: $space-5xl;
+    padding: 0 $space-3xl;
+    color: var(--color-text-muted);
+  }
+}

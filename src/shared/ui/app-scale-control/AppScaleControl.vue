@@ -24,12 +24,12 @@ const handleIncrease = (): void => {
 </script>
 
 <template>
-  <section class="inline-flex w-[89px] flex-col items-center rounded-[8px] border border-grid-line bg-[#222222] p-2">
-    <p class="text-[13px] leading-4 font-semibold text-app-text">
+  <section class="app-scale-control">
+    <p class="app-scale-control__title">
       {{ props.label }}
     </p>
 
-    <div class="mt-1 flex gap-1">
+    <div class="app-scale-control__actions">
       <AppButton
         aria-label="Уменьшить масштаб"
         :disabled="props.decreaseDisabled"
@@ -49,3 +49,7 @@ const handleIncrease = (): void => {
     </div>
   </section>
 </template>
+
+<style scoped lang="scss">
+@import './styles/styles.scss';
+</style>

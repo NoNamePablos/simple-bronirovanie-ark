@@ -1,0 +1,9 @@
+$blur-event-card-hover: 6px;
+$transition-fast: 0.16s ease;
+$transition-card: 0.12s ease;
+
+$effect-vars: (
+  blur-event-card-hover: $blur-event-card-hover,
+  transition-fast: $transition-fast,
+  transition-card: $transition-card,
+);

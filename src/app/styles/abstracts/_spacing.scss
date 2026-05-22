@@ -1,0 +1,26 @@
+$space-none: 0;
+$space-xxs: 2px;
+$space-xs: 4px;
+$space-s: 6px;
+$space-m: 8px;
+$space-l: 10px;
+$space-xl: 12px;
+$space-2xl: 16px;
+$space-3xl: 20px;
+$space-4xl: 24px;
+$space-5xl: 32px;
+$space-page-schedule-gap: 33px;
+
+$spacing-vars: (
+  space-xxs: $space-xxs,
+  space-xs: $space-xs,
+  space-s: $space-s,
+  space-m: $space-m,
+  space-l: $space-l,
+  space-xl: $space-xl,
+  space-2xl: $space-2xl,
+  space-3xl: $space-3xl,
+  space-4xl: $space-4xl,
+  space-5xl: $space-5xl,
+  space-page-schedule-gap: $space-page-schedule-gap,
+);

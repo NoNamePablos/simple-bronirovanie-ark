@@ -10,6 +10,14 @@ const getInitialSelectedDay = (schedule: BookingSchedule): string => {
     : schedule.availableDays[0]?.id ?? ''
 }
 
+const getInitialSelectedZoneIds = (schedule: BookingSchedule): string[] => {
+  const defaultZoneIds = schedule.zones
+    .filter((zone): boolean => !zone.label.toLowerCase().includes('банкет'))
+    .map((zone): string => zone.id)
+
+  return defaultZoneIds.length ? defaultZoneIds : schedule.zones.map((zone): string => zone.id)
+}
+
 export const useBookingStore = defineStore(BOOKING_STORE_ID, (): BookingStore => {
   const status = ref<BookingLoadingStatus>('idle')
   const errorMessage = ref<null | string>(null)
@@ -50,7 +58,7 @@ export const useBookingStore = defineStore(BOOKING_STORE_ID, (): BookingStore =>
 
       schedule.value = loadedSchedule
       selectedDayId.value = getInitialSelectedDay(loadedSchedule)
-      selectedZoneIds.value = loadedSchedule.zones.map((zone): string => zone.id)
+      selectedZoneIds.value = getInitialSelectedZoneIds(loadedSchedule)
       status.value = 'success'
     }
     catch (error) {

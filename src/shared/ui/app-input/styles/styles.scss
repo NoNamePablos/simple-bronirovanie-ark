@@ -1,0 +1,70 @@
+.app-input {
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  color: var(--color-app-text);
+  background: var(--color-app-bg);
+  border: 1px solid var(--color-grid-line);
+  transition:
+    border-color var(--transition-fast),
+    opacity var(--transition-fast);
+
+  &:focus-within {
+    border-color: color-mix(in srgb, white 35%, transparent);
+  }
+
+  &:has(&__control:disabled) {
+    opacity: 0.5;
+  }
+
+  &--size-l {
+    gap: $space-2xl;
+    height: $size-input-l;
+    padding: 0 $space-2xl;
+    border-radius: $radius-control;
+  }
+
+  &--size-m {
+    gap: $space-xl;
+    height: $size-input-m;
+    padding: 0 $space-xl;
+    border-radius: $radius-control;
+  }
+
+  &--size-s {
+    gap: $space-m;
+    height: $size-input-s;
+    padding: 0 $space-l;
+    border-radius: $radius-control;
+  }
+
+  &--size-l &__control,
+  &--size-m &__control {
+    @include font-control-s;
+  }
+
+  &--size-s &__control {
+    @include font-caption;
+  }
+
+  &__icon {
+    color: var(--color-text-muted);
+  }
+
+  &__control {
+    min-width: 0;
+    flex: 1;
+    color: var(--color-app-text);
+    background: transparent;
+    outline: none;
+
+    &::placeholder {
+      color: var(--color-text-secondary);
+      opacity: 1;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+}

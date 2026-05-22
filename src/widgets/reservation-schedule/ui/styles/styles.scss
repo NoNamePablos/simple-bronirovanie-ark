@@ -1,0 +1,132 @@
+.reservation-schedule {
+  height: calc(100vh - #{$size-schedule-viewport-offset});
+  overflow: hidden;
+
+  &__viewport {
+    @include schedule-scrollbar;
+
+    height: 100%;
+    overflow: auto;
+  }
+
+  &__grid {
+    position: relative;
+    display: grid;
+    min-width: 100%;
+  }
+
+  &__corner {
+    @include schedule-sticky-layer(5);
+
+    top: 0;
+    left: 0;
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--color-grid-line);
+  }
+
+  &__table-header {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding-top: 7px;
+    text-align: center;
+    background: var(--color-app-bg);
+    border-bottom: 1px solid var(--color-grid-line);
+  }
+
+  &__table-title {
+    @include font-caption;
+
+    display: flex;
+    gap: $space-xs;
+    align-items: baseline;
+    justify-content: center;
+    color: var(--color-text-secondary);
+
+    strong {
+      @include font-table-number;
+
+      color: var(--color-app-text);
+    }
+  }
+
+  &__table-zone {
+    @include font-caption;
+
+    color: var(--color-text-secondary);
+  }
+
+  &__time-cell {
+    @include schedule-sticky-layer(3);
+    @include font-caption;
+
+    left: 0;
+    display: flex;
+    align-items: flex-start;
+    padding: 0 0 0 $space-3xl;
+    color: var(--color-text-muted);
+  }
+
+  &__canvas {
+    position: relative;
+    z-index: 1;
+    grid-column: 1 / -1;
+    grid-row: 2 / -1;
+    pointer-events: none;
+  }
+
+  &__row-line,
+  &__column-line,
+  &__current-time {
+    position: absolute;
+    display: block;
+  }
+
+  &__row-line {
+    right: 0;
+    left: var(--schedule-time-axis-width);
+    height: 1px;
+    background: var(--color-grid-line);
+  }
+
+  &__column-line {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-grid-line);
+  }
+
+  &__current-time {
+    right: 0;
+    left: var(--schedule-time-axis-width);
+    z-index: 2;
+    height: 1px;
+    background: var(--color-event-warning);
+  }
+
+  &__event {
+    position: absolute;
+    z-index: 2;
+    pointer-events: auto;
+    transition: width var(--transition-card);
+    will-change: width;
+
+    &:hover,
+    &:focus-visible,
+    &:focus-within {
+      z-index: var(--schedule-event-hover-z-index) !important;
+      width: max-content !important;
+      min-width: var(--schedule-event-base-width);
+      max-width: var(--schedule-event-hover-max-width);
+      outline: none;
+    }
+  }
+}

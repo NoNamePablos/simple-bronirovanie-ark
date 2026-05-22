@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import type { ClassValue } from 'clsx'
 import type { AppBadgeProps } from './appBadge.types'
 import { computed, useAttrs } from 'vue'
-import { cn } from '@/shared/lib/class-names'
-import { appBadgeVariants } from './appBadge.constants'
 
 defineOptions({
   name: 'AppBadge',
@@ -22,17 +19,19 @@ const badgeAttrs = computed<Record<string, unknown>>(() => {
   return restAttrs
 })
 
-const badgeClass = computed<string>(() => cn(
-  appBadgeVariants({ appearance: props.appearance }),
-  attrs.class as ClassValue,
-))
+const badgeAppearanceClass = computed<string>(() => `app-badge--${props.appearance}`)
 </script>
 
 <template>
   <span
-    :class="badgeClass"
+    class="app-badge"
+    :class="[badgeAppearanceClass, attrs.class]"
     v-bind="badgeAttrs"
   >
     <slot />
   </span>
 </template>
+
+<style scoped lang="scss">
+@import './styles/styles.scss';
+</style>

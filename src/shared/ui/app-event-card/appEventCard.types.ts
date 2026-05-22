@@ -1,10 +1,7 @@
-import type { VariantProps } from 'class-variance-authority'
-import type { APP_EVENT_CARD_TYPE, appEventCardVariants } from './appEventCard.constants'
+import type { APP_EVENT_CARD_TYPE } from './appEventCard.constants'
 import type { AppBadgeAppearance } from '@/shared/ui/app-badge'
 
 export type AppEventCardType = typeof APP_EVENT_CARD_TYPE[keyof typeof APP_EVENT_CARD_TYPE]
-
-export type AppEventCardVariants = VariantProps<typeof appEventCardVariants>
 
 export interface AppEventCardProps {
   badge?: string
@@ -13,6 +10,12 @@ export interface AppEventCardProps {
   guestName?: string
   peopleCount?: string
   phone?: string
+  revealOnHover?: boolean
+  showBadge?: boolean
+  showEventNumber?: boolean
+  showPhone?: boolean
+  showTime?: boolean
+  showTitle?: boolean
   time: string
   title: string
   type?: AppEventCardType

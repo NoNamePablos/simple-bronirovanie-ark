@@ -1,0 +1,5 @@
+@mixin emit-css-vars($tokens) {
+  @each $name, $value in $tokens {
+    --#{$name}: #{$value};
+  }
+}

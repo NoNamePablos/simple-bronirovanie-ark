@@ -1,6 +1,5 @@
-import type { VariantProps } from 'class-variance-authority'
-import type { APP_ICON_NAME, appIconVariants } from './appIcon.constants'
+import type { APP_ICON_NAME, APP_ICON_SIZE } from './appIcon.constants'
 
 export type AppIconName = keyof typeof APP_ICON_NAME
 
-export type AppIconSize = NonNullable<VariantProps<typeof appIconVariants>['size']>
+export type AppIconSize = typeof APP_ICON_SIZE[keyof typeof APP_ICON_SIZE]

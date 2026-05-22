@@ -1,0 +1,26 @@
+.app-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  color: currentcolor;
+
+  &--m {
+    width: $size-icon-m;
+    height: $size-icon-m;
+  }
+
+  &--s {
+    width: $size-icon-s;
+    height: $size-icon-s;
+  }
+
+  &--xs {
+    width: $size-icon-xs;
+    height: $size-icon-xs;
+  }
+
+  :deep(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}

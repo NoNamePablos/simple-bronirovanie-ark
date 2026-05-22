@@ -1,0 +1,63 @@
+$font-family-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+
+@mixin font-style($size, $line-height, $weight: 400) {
+  font-size: $size;
+  font-weight: $weight;
+  line-height: $line-height;
+}
+
+@mixin font-page-title {
+  @include font-style(20px, 28px, 700);
+}
+
+@mixin font-header-title {
+  @include font-style(11px, 14px, 600);
+}
+
+@mixin font-control-xs {
+  @include font-style(11px, 16px);
+}
+
+@mixin font-control-s {
+  @include font-style(16px, 24px);
+}
+
+@mixin font-control-m {
+  @include font-style(17px, 28px, 600);
+}
+
+@mixin font-caption {
+  @include font-style(11px, 14px);
+}
+
+@mixin font-caption-semibold {
+  @include font-style(11px, 14px, 600);
+}
+
+@mixin font-body-xs {
+  @include font-style(12px, 16px);
+}
+
+@mixin font-scale-title {
+  @include font-style(13px, 16px, 600);
+}
+
+@mixin font-table-number {
+  @include font-style(14px, 20px, 700);
+}
+
+@mixin font-event-number {
+  @include font-style(8px, 8px);
+}
+
+@mixin font-event-title {
+  @include font-style(11px, 14px, 600);
+}
+
+@mixin font-event-text {
+  @include font-style(11px, 14px);
+}
+
+@mixin font-badge {
+  @include font-style(8px, 8px, 600);
+}

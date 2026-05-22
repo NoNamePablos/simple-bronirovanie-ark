@@ -1,0 +1,33 @@
+.app-header {
+  display: flex;
+  gap: $space-2xl;
+  align-items: center;
+  justify-content: space-between;
+  height: $size-header-height;
+  padding: 0 $space-3xl;
+  color: var(--color-app-text);
+  background: var(--color-app-panel);
+
+  &__restaurant {
+    @include font-header-title;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-m;
+    align-items: center;
+  }
+
+  &__search {
+    display: none;
+    width: $size-header-search-width;
+
+    @media (min-width: $size-breakpoint-sm) {
+      display: inline-flex;
+    }
+  }
+
+  &__logout {
+    width: $size-header-logout-width;
+  }
+}

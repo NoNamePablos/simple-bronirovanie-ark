@@ -7,8 +7,8 @@ defineOptions({
 })
 
 const props = withDefaults(defineProps<AppHeaderProps>(), {
-  restaurantName: 'Ресторан',
-  searchPlaceholder: '⌘+Л поиск по телефону',
+  restaurantName: '',
+  searchPlaceholder: '⌘+Л поиск по имени',
   searchValue: '',
 })
 
@@ -28,23 +28,18 @@ const handleLogout = (): void => {
 </script>
 
 <template>
-  <header class="flex min-h-14 items-center justify-between gap-4 rounded-card bg-app-panel px-4">
-    <div>
-      <p class="text-xs text-text-muted">
-        {{ props.restaurantName }}
-      </p>
-      <h1 class="text-lg font-semibold text-app-text">
-        {{ props.title }}
-      </h1>
-    </div>
+  <header class="app-header">
+    <p class="app-header__restaurant">
+      AIRESTO<span v-if="props.restaurantName"> | {{ props.restaurantName }}</span>
+    </p>
 
-    <div class="flex items-center gap-2">
+    <div class="app-header__actions">
       <AppInput
         :model-value="props.searchValue"
-        aria-label="Поиск по телефону"
-        class="hidden w-[255px] sm:inline-flex"
+        aria-label="Поиск по имени"
+        class="app-header__search"
         :placeholder="props.searchPlaceholder"
-        size="m"
+        size="s"
         type="search"
         @update:model-value="handleSearchUpdate"
       />
@@ -52,16 +47,22 @@ const handleLogout = (): void => {
         aria-label="Переключить тему"
         icon="sun"
         icon-button
-        size="m"
+        size="xs"
         @click="handleThemeToggle"
       />
       <AppButton
         aria-label="Выйти"
+        class="app-header__logout"
         icon="exit"
-        icon-button
-        size="m"
+        size="xs"
         @click="handleLogout"
-      />
+      >
+        Выйти
+      </AppButton>
     </div>
   </header>
 </template>
+
+<style scoped lang="scss">
+@import './styles/styles.scss';
+</style>

@@ -1,7 +1,10 @@
+export { useScheduleController } from './controller/useScheduleController'
+export type { UseScheduleControllerParams, UseScheduleControllerReturn } from './controller/useScheduleController'
 export type {
   ReservationScheduleColumn,
-  ReservationScheduleEmits,
   ReservationScheduleEvent,
+  ReservationScheduleGrid,
+  ReservationScheduleModel,
   ReservationScheduleProps,
   ReservationScheduleTimeSlot,
 } from './model/reservationSchedule.types'

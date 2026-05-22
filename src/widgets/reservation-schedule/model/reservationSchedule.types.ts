@@ -1,5 +1,15 @@
 import type { AppEventCardProps } from '@/shared/ui'
 
+export interface ReservationScheduleGrid {
+  gridTemplateColumns: string
+  gridTemplateRows: string
+  minHeightPx: number
+  tableColumnWidthPx: number
+  timeAxisWidthPx: number
+  timeSlotHeightPx: number
+  widthPx: number
+}
+
 export interface ReservationScheduleColumn {
   capacity?: number
   id: string
@@ -15,19 +25,21 @@ export interface ReservationScheduleTimeSlot {
 export interface ReservationScheduleEvent extends AppEventCardProps {
   heightPx: number
   id: string
+  leftPx: number
   tableId: string
   topPx: number
+  widthPx: number
+  zIndex: number
 }
 
-export interface ReservationScheduleProps {
+export interface ReservationScheduleModel {
   columns: ReservationScheduleColumn[]
   currentTimeOffsetPx?: number
   events: ReservationScheduleEvent[]
-  scaleLabel?: string
+  grid: ReservationScheduleGrid
   timeSlots: ReservationScheduleTimeSlot[]
 }
 
-export interface ReservationScheduleEmits {
-  decreaseScale: []
-  increaseScale: []
+export interface ReservationScheduleProps {
+  model: ReservationScheduleModel
 }

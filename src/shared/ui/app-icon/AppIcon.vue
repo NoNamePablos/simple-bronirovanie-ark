@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import type { ClassValue } from 'clsx'
 import type { AppIconName, AppIconSize } from './appIcon.types'
 import { computed, useAttrs } from 'vue'
-import { cn } from '@/shared/lib/class-names'
-import { APP_ICON_SVG, appIconVariants } from './appIcon.constants'
+import { APP_ICON_SVG } from './appIcon.constants'
 
 interface Props {
   ariaLabel?: string
@@ -12,6 +10,7 @@ interface Props {
 }
 
 defineOptions({
+  name: 'AppIcon',
   inheritAttrs: false,
 })
 
@@ -30,17 +29,15 @@ const iconAttrs = computed<Record<string, unknown>>(() => {
   return restAttrs
 })
 
-const iconClass = computed<string>(() => cn(
-  appIconVariants({ size: props.size }),
-  attrs.class as ClassValue,
-))
+const iconSizeClass = computed<string>(() => `app-icon--${props.size}`)
 </script>
 
 <template>
   <span
     :aria-hidden="props.ariaLabel ? undefined : true"
     :aria-label="props.ariaLabel"
-    :class="iconClass"
+    class="app-icon"
+    :class="[iconSizeClass, attrs.class]"
     :role="props.ariaLabel ? 'img' : undefined"
     v-bind="iconAttrs"
     v-html="iconSvg"
@@ -48,11 +45,5 @@ const iconClass = computed<string>(() => cn(
 </template>
 
 <style scoped lang="scss">
-.inline-block {
-  :deep(svg) {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-}
+@import './styles/styles.scss';
 </style>

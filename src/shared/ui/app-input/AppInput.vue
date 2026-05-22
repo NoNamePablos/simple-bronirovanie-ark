@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import type { ClassValue } from 'clsx'
 import type { AppInputEmits, AppInputProps } from './appInput.types'
 import { computed, useAttrs } from 'vue'
-import { cn } from '@/shared/lib/class-names'
 import { AppIcon } from '@/shared/ui/app-icon'
-import { APP_INPUT_ICON_CLASS, appInputControlVariants, appInputRootVariants } from './appInput.constants'
+import { APP_INPUT_ICON_CLASS } from './appInput.constants'
 
 defineOptions({
   name: 'AppInput',
@@ -25,18 +23,13 @@ const emit = defineEmits<AppInputEmits>()
 
 const attrs = useAttrs()
 
-const inputAttrs = computed<Record<string, unknown>>(() => {
+const rootAttrs = computed<Record<string, unknown>>(() => {
   const { class: _class, ...restAttrs } = attrs
 
   return restAttrs
 })
 
-const rootClass = computed<string>(() => cn(
-  appInputRootVariants({ size: props.size }),
-  attrs.class as ClassValue,
-))
-
-const controlClass = computed<string>(() => appInputControlVariants({ size: props.size }))
+const inputSizeClass = computed<string>(() => `app-input--size-${props.size}`)
 
 const handleInput = (event: Event): void => {
   emit('update:modelValue', (event.target as HTMLInputElement).value)
@@ -44,24 +37,30 @@ const handleInput = (event: Event): void => {
 </script>
 
 <template>
-  <label :class="rootClass">
+  <label
+    class="app-input"
+    :class="[inputSizeClass, attrs.class]"
+  >
     <AppIcon
       v-if="props.icon"
-      class="text-text-muted"
-      :class="APP_INPUT_ICON_CLASS[props.size]"
+      class="app-input__icon"
       :name="props.icon"
-      size="m"
+      :size="APP_INPUT_ICON_CLASS[props.size]"
     />
 
     <input
       :aria-label="props.ariaLabel"
-      :class="controlClass"
+      class="app-input__control"
       :disabled="props.disabled"
       :placeholder="props.placeholder"
       :type="props.type"
       :value="props.modelValue"
-      v-bind="inputAttrs"
+      v-bind="rootAttrs"
       @input="handleInput"
     >
   </label>
 </template>
+
+<style scoped lang="scss">
+@import './styles/styles.scss';
+</style>

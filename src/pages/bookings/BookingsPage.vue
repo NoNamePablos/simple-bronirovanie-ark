@@ -3,6 +3,7 @@ import { DateSwitcher } from '@/features/date-switcher'
 import { ZoneFilter } from '@/features/zone-filter'
 import { AppHeader } from '@/widgets/app-header'
 import { ReservationSchedule } from '@/widgets/reservation-schedule'
+import { BookingsPageSkeleton } from './ui'
 import { useBookingsPage } from './useBookingsPage'
 
 defineOptions({
@@ -10,22 +11,18 @@ defineOptions({
 })
 
 const {
-  currentTimeOffsetPx,
   dates,
-  decreaseScale,
-  errorMessage,
-  increaseScale,
   isError,
   isLoading,
+  errorMessage,
+  hasVisibleColumns,
+  isSuccess,
   restaurantName,
-  scaleLabel,
-  scheduleColumns,
-  scheduleEvents,
+  scheduleModel,
   searchValue,
   selectDate,
   selectedDateId,
   selectedZoneIds,
-  timeSlots,
   toggleZone,
   updateSearch,
   zones,
@@ -33,53 +30,70 @@ const {
 </script>
 
 <template>
-  <main class="min-h-screen bg-app-bg px-4 py-4 sm:px-6">
-    <section class="mx-auto flex min-h-[calc(100vh-32px)] max-w-[1440px] flex-col gap-4">
-      <AppHeader
-        :restaurant-name="restaurantName"
-        :search-value="searchValue"
-        title="Расписание бронирований"
-        @update-search="updateSearch"
-      />
+  <main class="bookings-page">
+    <AppHeader
+      :restaurant-name="restaurantName"
+      :search-value="searchValue"
+      @update-search="updateSearch"
+    />
 
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <DateSwitcher
-          :dates="dates"
-          :selected-date-id="selectedDateId"
-          @select="selectDate"
+    <section class="bookings-page__content">
+      <div class="bookings-page__filters">
+        <h1 class="bookings-page__title">
+          Бронирования
+        </h1>
+
+        <BookingsPageSkeleton
+          v-if="isLoading"
         />
 
-        <ZoneFilter
-          :selected-zone-ids="selectedZoneIds"
-          :zones="zones"
-          @toggle="toggleZone"
-        />
+        <p
+          v-else-if="isError"
+          class="bookings-page__error"
+          role="alert"
+        >
+          {{ errorMessage ?? 'Не удалось загрузить расписание' }}
+        </p>
+
+        <template v-else>
+          <p class="bookings-page__label">
+            Дата
+          </p>
+          <DateSwitcher
+            class="bookings-page__control"
+            :dates="dates"
+            :selected-date-id="selectedDateId"
+            @select="selectDate"
+          />
+
+          <p class="bookings-page__label">
+            Отображаемые зоны
+          </p>
+          <ZoneFilter
+            class="bookings-page__control"
+            :selected-zone-ids="selectedZoneIds"
+            :zones="zones"
+            @toggle="toggleZone"
+          />
+        </template>
       </div>
 
-      <p
-        v-if="isLoading"
-        class="text-xs text-text-muted"
-      >
-        Загружаем расписание...
-      </p>
-
-      <p
-        v-if="isError"
-        class="text-xs text-event-warning"
-        role="alert"
-      >
-        {{ errorMessage ?? 'Не удалось загрузить расписание' }}
-      </p>
-
       <ReservationSchedule
-        :columns="scheduleColumns"
-        :current-time-offset-px="currentTimeOffsetPx"
-        :events="scheduleEvents"
-        :scale-label="scaleLabel"
-        :time-slots="timeSlots"
-        @decrease-scale="decreaseScale"
-        @increase-scale="increaseScale"
+        v-if="isSuccess && hasVisibleColumns"
+        class="bookings-page__schedule"
+        :model="scheduleModel"
       />
+
+      <p
+        v-else-if="isSuccess"
+        class="bookings-page__empty"
+      >
+        Выберите зоны для отображения расписания
+      </p>
     </section>
   </main>
 </template>
+
+<style scoped lang="scss">
+@import './styles/styles.scss';
+</style>

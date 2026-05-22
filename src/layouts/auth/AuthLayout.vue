@@ -3,7 +3,11 @@ import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <main class="flex min-h-screen items-center justify-center bg-app-bg px-4 text-app-text">
+  <main class="auth-layout">
     <RouterView />
   </main>
 </template>
+
+<style scoped lang="scss">
+@import './styles/styles.scss';
+</style>

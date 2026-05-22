@@ -1,0 +1,47 @@
+.app-date-picker {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: $size-date-picker-min-width;
+  height: $size-date-picker-height;
+  padding: $space-xs $space-m;
+  color: var(--color-app-text);
+  border-radius: $radius-control;
+  transition:
+    background-color var(--transition-fast),
+    opacity var(--transition-fast);
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  &--neutral {
+    background: color-mix(in srgb, white 4%, transparent);
+
+    &:hover {
+      background: color-mix(in srgb, white 8%, transparent);
+    }
+  }
+
+  &--primary {
+    background: var(--color-brand);
+
+    &:hover {
+      background: color-mix(in srgb, var(--color-brand) 90%, black);
+    }
+  }
+
+  &__date {
+    @include font-caption-semibold;
+  }
+
+  &__weekday {
+    @include font-caption;
+  }
+}

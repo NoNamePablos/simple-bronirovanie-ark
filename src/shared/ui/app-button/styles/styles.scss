@@ -1,0 +1,114 @@
+.app-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-app-text);
+  border: 1px solid transparent;
+  transition:
+    background-color var(--transition-fast),
+    opacity var(--transition-fast);
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  &--neutral {
+    background: color-mix(in srgb, white 8%, transparent);
+
+    &:hover {
+      background: color-mix(in srgb, white 12%, transparent);
+    }
+  }
+
+  &--primary {
+    background: var(--color-brand);
+
+    &:hover {
+      background: color-mix(in srgb, var(--color-brand) 90%, black);
+    }
+  }
+
+  &--size-l {
+    @include font-control-m;
+
+    gap: $space-m;
+    height: $size-button-l;
+    padding: 0 36px;
+    border-radius: $radius-button-large;
+  }
+
+  &--size-m {
+    @include font-control-m;
+
+    gap: $space-m;
+    height: $size-button-m;
+    padding: 0 $space-4xl;
+    border-radius: $radius-button-large;
+  }
+
+  &--size-s {
+    @include font-control-s;
+
+    gap: $space-s;
+    height: $size-button-s;
+    padding: 0 $space-xl;
+    border-radius: $radius-control;
+  }
+
+  &--size-xs {
+    @include font-control-xs;
+
+    gap: $space-xs;
+    height: $size-button-xs;
+    padding: 0 $space-s;
+    border-radius: var(--radius-card);
+  }
+
+  &--icon-only {
+    padding: 0;
+
+    &.app-button--size-l {
+      width: $size-button-l;
+    }
+
+    &.app-button--size-m {
+      width: $size-button-m;
+    }
+
+    &.app-button--size-s {
+      width: $size-button-s;
+    }
+
+    &.app-button--size-xs {
+      width: $size-button-xs;
+    }
+  }
+
+  &__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__loader {
+    width: 1em;
+    height: 1em;
+    border: 1.5px solid currentcolor;
+    border-right-color: transparent;
+    border-radius: $radius-round;
+    animation: app-button-loader-spin 0.7s linear infinite;
+  }
+}
+
+@keyframes app-button-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
