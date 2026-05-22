@@ -12,6 +12,7 @@ defineOptions({
 })
 
 const {
+  currentTheme,
   dates,
   decreaseScheduleScale,
   isError,
@@ -29,6 +30,7 @@ const {
   selectDate,
   selectedDateId,
   selectedZoneIds,
+  toggleTheme,
   toggleZone,
   updateSearch,
   zones,
@@ -40,6 +42,8 @@ const {
     <AppHeader
       :restaurant-name="restaurantName"
       :search-value="searchValue"
+      :theme="currentTheme"
+      @toggle-theme="toggleTheme"
       @update-search="updateSearch"
     />
 

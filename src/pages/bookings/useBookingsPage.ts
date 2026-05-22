@@ -1,10 +1,12 @@
 import type { ComputedRef, Ref } from 'vue'
 import type { DateSwitcherItem } from '@/features/date-switcher'
 import type { ZoneFilterItem } from '@/features/zone-filter'
+import type { AppTheme } from '@/shared/lib/theme'
 import type { ReservationScheduleModel, ReservationScheduleScaleConfig } from '@/widgets/reservation-schedule'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref } from 'vue'
 import { useBookingStore } from '@/entities/booking'
+import { useAppTheme } from '@/shared/lib/theme'
 import {
   getScheduleScaleConfig,
   SCHEDULE_DEFAULT_SCALE_INDEX,
@@ -14,6 +16,7 @@ import {
 } from '@/widgets/reservation-schedule'
 
 interface BookingsPageController {
+  currentTheme: ComputedRef<AppTheme>
   dates: ComputedRef<DateSwitcherItem[]>
   errorMessage: Ref<null | string>
   hasVisibleColumns: ComputedRef<boolean>
@@ -32,6 +35,7 @@ interface BookingsPageController {
   selectedDateId: ComputedRef<string>
   selectedZoneIds: Ref<string[]>
   toggleZone: (id: string) => void
+  toggleTheme: () => void
   updateSearch: (value: string) => void
   zones: ComputedRef<ZoneFilterItem[]>
 }
@@ -48,6 +52,7 @@ const getDateSubtitle = (date: DateSwitcherItem, currentDayId: string | undefine
 
 export const useBookingsPage = (): BookingsPageController => {
   const bookingStore = useBookingStore()
+  const { currentTheme, toggleTheme } = useAppTheme()
   const {
     availableDays,
     errorMessage,
@@ -136,6 +141,7 @@ export const useBookingsPage = (): BookingsPageController => {
   }
 
   return {
+    currentTheme,
     dates,
     decreaseScheduleScale,
     errorMessage,
@@ -153,6 +159,7 @@ export const useBookingsPage = (): BookingsPageController => {
     selectDate,
     selectedDateId,
     selectedZoneIds,
+    toggleTheme,
     toggleZone,
     updateSearch,
     zones,

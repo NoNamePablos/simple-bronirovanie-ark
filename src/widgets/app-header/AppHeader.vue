@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AppHeaderEmits, AppHeaderProps } from './appHeader.types'
+import { computed } from 'vue'
 import { AppButton, AppInput } from '@/shared/ui'
 
 defineOptions({
@@ -10,9 +11,14 @@ const props = withDefaults(defineProps<AppHeaderProps>(), {
   restaurantName: '',
   searchPlaceholder: '⌘+Л поиск по имени',
   searchValue: '',
+  theme: 'dark',
 })
 
 const emit = defineEmits<AppHeaderEmits>()
+
+const themeButtonLabel = computed<string>(() => {
+  return props.theme === 'dark' ? 'Включить светлую тему' : 'Включить темную тему'
+})
 
 const handleSearchUpdate = (value: string): void => {
   emit('updateSearch', value)
@@ -44,7 +50,7 @@ const handleLogout = (): void => {
         @update:model-value="handleSearchUpdate"
       />
       <AppButton
-        aria-label="Переключить тему"
+        :aria-label="themeButtonLabel"
         icon="sun"
         icon-button
         size="xs"

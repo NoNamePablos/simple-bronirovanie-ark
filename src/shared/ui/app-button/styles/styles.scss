@@ -27,6 +27,7 @@
   }
 
   &--primary {
+    color: var(--color-brand-contrast);
     background: var(--color-brand);
 
     &:hover {
