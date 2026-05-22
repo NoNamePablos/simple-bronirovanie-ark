@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { DateSwitcher } from '@/features/date-switcher'
 import { ZoneFilter } from '@/features/zone-filter'
+import { AppButton, AppIcon } from '@/shared/ui'
 import { AppHeader } from '@/widgets/app-header'
 import { ReservationSchedule } from '@/widgets/reservation-schedule'
 import { BookingsPageSkeleton } from './ui'
@@ -19,6 +20,7 @@ const {
   hasVisibleColumns,
   increaseScheduleScale,
   isSuccess,
+  isSearchEmpty,
   restaurantName,
   scheduleModel,
   scheduleScaleDecreaseDisabled,
@@ -82,16 +84,48 @@ const {
         </template>
       </div>
 
-      <ReservationSchedule
+      <div
         v-if="isSuccess && hasVisibleColumns"
-        class="bookings-page__schedule"
-        :decrease-scale-disabled="scheduleScaleDecreaseDisabled"
-        :increase-scale-disabled="scheduleScaleIncreaseDisabled"
-        :model="scheduleModel"
-        show-scale-control
-        @decrease-scale="decreaseScheduleScale"
-        @increase-scale="increaseScheduleScale"
-      />
+        class="bookings-page__schedule-shell"
+      >
+        <ReservationSchedule
+          class="bookings-page__schedule"
+          :decrease-scale-disabled="scheduleScaleDecreaseDisabled"
+          :increase-scale-disabled="scheduleScaleIncreaseDisabled"
+          :model="scheduleModel"
+          show-scale-control
+          @decrease-scale="decreaseScheduleScale"
+          @increase-scale="increaseScheduleScale"
+        />
+
+        <div
+          v-if="isSearchEmpty"
+          class="bookings-page__empty bookings-page__empty--search"
+          role="status"
+        >
+          <span class="bookings-page__empty-icon">
+            <AppIcon
+              name="search"
+              size="s"
+            />
+          </span>
+          <span class="bookings-page__empty-body">
+            <span class="bookings-page__empty-title">
+              Ничего не найдено
+            </span>
+            <span class="bookings-page__empty-query">
+              {{ searchValue }}
+            </span>
+            <AppButton
+              class="bookings-page__empty-action"
+              size="xs"
+              @click="updateSearch('')"
+            >
+              Сбросить
+            </AppButton>
+          </span>
+        </div>
+      </div>
 
       <p
         v-else-if="isSuccess"

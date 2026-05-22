@@ -8,6 +8,7 @@ export interface AppEventCardProps {
   badgeAppearance?: AppBadgeAppearance
   eventNumber?: string
   guestName?: string
+  isInvalidRange?: boolean
   peopleCount?: string
   phone?: string
   revealOnHover?: boolean

@@ -209,6 +209,7 @@ const handleIncreaseScale = (): void => {
             class="reservation-schedule__event"
             :event-number="event.eventNumber"
             :guest-name="event.guestName"
+            :is-invalid-range="event.isInvalidRange"
             :people-count="event.peopleCount"
             :phone="event.phone"
             reveal-on-hover

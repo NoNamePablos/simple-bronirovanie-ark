@@ -14,6 +14,7 @@ const props = withDefaults(defineProps<AppEventCardProps>(), {
   badgeAppearance: 'neutral',
   eventNumber: undefined,
   guestName: undefined,
+  isInvalidRange: false,
   peopleCount: undefined,
   phone: undefined,
   revealOnHover: false,
@@ -38,6 +39,10 @@ const cardModifierClasses = computed<string[]>(() => {
 
   if (props.revealOnHover) {
     classes.push('app-event-card--revealable')
+  }
+
+  if (props.isInvalidRange) {
+    classes.push('app-event-card--invalid-range')
   }
 
   return classes

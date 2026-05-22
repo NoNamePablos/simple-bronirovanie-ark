@@ -19,6 +19,7 @@ interface BookingsPageController {
   hasVisibleColumns: ComputedRef<boolean>
   isError: ComputedRef<boolean>
   isLoading: ComputedRef<boolean>
+  isSearchEmpty: ComputedRef<boolean>
   isSuccess: ComputedRef<boolean>
   restaurantName: ComputedRef<string>
   scheduleModel: ComputedRef<ReservationScheduleModel>
@@ -104,6 +105,12 @@ export const useBookingsPage = (): BookingsPageController => {
 
   const hasVisibleColumns = computed<boolean>(() => scheduleModel.value.columns.length > 0)
 
+  const hasVisibleEvents = computed<boolean>(() => scheduleModel.value.events.length > 0)
+
+  const isSearchEmpty = computed<boolean>(() => {
+    return isSuccess.value && hasVisibleColumns.value && Boolean(searchValue.value.trim()) && !hasVisibleEvents.value
+  })
+
   const scheduleScaleDecreaseDisabled = computed<boolean>(() => scheduleScaleIndex.value <= SCHEDULE_MIN_SCALE_INDEX)
 
   const scheduleScaleIncreaseDisabled = computed<boolean>(() => scheduleScaleIndex.value >= SCHEDULE_MAX_SCALE_INDEX)
@@ -136,6 +143,7 @@ export const useBookingsPage = (): BookingsPageController => {
     increaseScheduleScale,
     isError,
     isLoading,
+    isSearchEmpty,
     isSuccess,
     restaurantName,
     scheduleModel,

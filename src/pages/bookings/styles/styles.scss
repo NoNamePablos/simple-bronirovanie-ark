@@ -40,11 +40,72 @@
     margin-top: $space-page-schedule-gap;
   }
 
+  &__schedule-shell {
+    position: relative;
+  }
+
   &__empty {
     @include font-body-xs;
 
     margin-top: $space-5xl;
     padding: 0 $space-3xl;
     color: var(--color-text-muted);
+
+    &--search {
+      position: absolute;
+      top: calc(#{$space-page-schedule-gap} + #{$size-schedule-header-height} + #{$space-5xl});
+      left: calc(#{$size-schedule-time-axis} + #{$space-m});
+      z-index: 6;
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: $space-xl;
+      width: min(320px, calc(100vw - #{$size-schedule-time-axis} - #{$space-5xl}));
+      margin-top: 0;
+      padding: $space-2xl;
+      color: var(--color-text-secondary);
+      pointer-events: auto;
+      background: color-mix(in srgb, var(--color-app-elevated) 76%, transparent);
+      border: 1px solid color-mix(in srgb, white 12%, transparent);
+      border-radius: $radius-control;
+      box-shadow: 0 14px 34px color-mix(in srgb, black 28%, transparent);
+      backdrop-filter: blur(var(--blur-event-card-hover));
+      -webkit-backdrop-filter: blur(var(--blur-event-card-hover));
+    }
+  }
+
+  &__empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: var(--color-brand);
+    background: color-mix(in srgb, var(--color-brand) 14%, transparent);
+    border-radius: var(--radius-card);
+  }
+
+  &__empty-body {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  &__empty-title {
+    @include font-scale-title;
+
+    color: var(--color-app-text);
+  }
+
+  &__empty-query {
+    @include font-caption;
+    @include text-truncate;
+
+    margin-top: $space-xs;
+    color: var(--color-text-muted);
+  }
+
+  &__empty-action {
+    align-self: flex-start;
+    margin-top: $space-xl;
   }
 }

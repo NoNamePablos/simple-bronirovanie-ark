@@ -10,9 +10,14 @@
   text-align: left;
   border-radius: var(--radius-card);
   box-shadow: none;
+  transition:
+    background-color var(--transition-card),
+    backdrop-filter var(--transition-card),
+    -webkit-backdrop-filter var(--transition-card),
+    box-shadow var(--transition-card);
 
   &--order {
-    background: color-mix(in srgb, var(--color-event-order) 15%, transparent);
+    background: color-mix(in srgb, var(--color-event-order) 16%, transparent);
 
     #{$root}__border {
       background: var(--color-event-order);
@@ -20,7 +25,7 @@
   }
 
   &--booking {
-    background: color-mix(in srgb, var(--color-event-booking) 15%, transparent);
+    background: color-mix(in srgb, var(--color-event-booking) 16%, transparent);
 
     #{$root}__border {
       background: var(--color-event-booking);
@@ -28,7 +33,7 @@
   }
 
   &--queue {
-    background: color-mix(in srgb, var(--color-event-queue) 15%, transparent);
+    background: color-mix(in srgb, var(--color-event-queue) 16%, transparent);
 
     #{$root}__border {
       background: var(--color-event-queue);
@@ -36,7 +41,7 @@
   }
 
   &--banquet {
-    background: color-mix(in srgb, var(--color-event-banquet) 15%, transparent);
+    background: color-mix(in srgb, var(--color-event-banquet-fill) 16%, transparent);
 
     #{$root}__border {
       background: var(--color-event-banquet);
@@ -52,6 +57,7 @@
     &:focus-within {
       backdrop-filter: blur(var(--blur-event-card-hover));
       -webkit-backdrop-filter: blur(var(--blur-event-card-hover));
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, white 8%, transparent);
 
       #{$root}__compact-hint {
         display: none;
@@ -60,6 +66,14 @@
       #{$root}__reveal-line {
         display: flex;
       }
+    }
+  }
+
+  &--invalid-range {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-event-warning) 72%, transparent);
+
+    #{$root}__time {
+      color: color-mix(in srgb, var(--color-event-warning) 80%, var(--color-app-text));
     }
   }
 
@@ -73,7 +87,8 @@
     min-width: 0;
     flex: 1;
     flex-direction: column;
-    padding: $space-xxs $space-xs;
+    margin-left: $space-xs;
+    padding: $space-xxs;
   }
 
   &__number {
@@ -124,7 +139,7 @@
   }
 
   &__phone-icon {
-    margin-right: $space-xxs;
+    margin-right: 0;
   }
 
   &__text,

@@ -17,8 +17,8 @@
   }
 
   &--primary {
-    color: var(--color-app-text);
-    background: var(--color-brand);
+    color: var(--color-brand);
+    background: color-mix(in srgb, var(--color-brand) 10%, transparent);
   }
 
   &--primary-reserve {
