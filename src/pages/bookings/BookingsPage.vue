@@ -12,6 +12,7 @@ defineOptions({
 })
 
 const {
+  createReservationFromSelection,
   currentTheme,
   dates,
   decreaseScheduleScale,
@@ -23,7 +24,9 @@ const {
   isSuccess,
   isSearchEmpty,
   restaurantName,
+  scheduleCurrentTime,
   scheduleModel,
+  scheduleSelection,
   scheduleScaleDecreaseDisabled,
   scheduleScaleIncreaseDisabled,
   searchValue,
@@ -32,6 +35,7 @@ const {
   selectedZoneIds,
   toggleTheme,
   toggleZone,
+  updateScheduleSelection,
   updateSearch,
   zones,
 } = useBookingsPage()
@@ -94,12 +98,16 @@ const {
       >
         <ReservationSchedule
           class="bookings-page__schedule"
+          :current-time="scheduleCurrentTime"
           :decrease-scale-disabled="scheduleScaleDecreaseDisabled"
           :increase-scale-disabled="scheduleScaleIncreaseDisabled"
           :model="scheduleModel"
+          :selection="scheduleSelection"
           show-scale-control
+          @create-reservation="createReservationFromSelection"
           @decrease-scale="decreaseScheduleScale"
           @increase-scale="increaseScheduleScale"
+          @update-selection="updateScheduleSelection"
         />
 
         <div

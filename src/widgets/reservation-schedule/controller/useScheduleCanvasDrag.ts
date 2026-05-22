@@ -10,6 +10,7 @@ interface CanvasDragState {
 
 export interface UseScheduleCanvasDragParams {
   viewportRef: Ref<HTMLElement | null>
+  canStartDrag?: (event: PointerEvent) => boolean
   setViewportScroll: (scrollLeft: number, scrollTop: number) => void
 }
 
@@ -34,7 +35,10 @@ export const useScheduleCanvasDrag = (params: UseScheduleCanvasDragParams): UseS
   }))
 
   const handleCanvasPointerDown = (event: PointerEvent): void => {
-    if (event.button !== 0 || !isCanvasDragTarget(event.target))
+    if (event.defaultPrevented || event.button !== 0 || !isCanvasDragTarget(event.target))
+      return
+
+    if (params.canStartDrag?.(event) === false)
       return
 
     const viewport = params.viewportRef.value

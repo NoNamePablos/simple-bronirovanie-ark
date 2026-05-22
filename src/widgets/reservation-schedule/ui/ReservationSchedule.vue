@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { ReservationScheduleEmits, ReservationScheduleProps } from '../model/reservationSchedule.types'
-import { computed, ref } from 'vue'
-import { AppEventCard, AppScaleControl } from '@/shared/ui'
+import { computed, ref, toRef } from 'vue'
+import { AppButton, AppEventCard, AppScaleControl } from '@/shared/ui'
 import { useScheduleCanvasDrag } from '../controller/useScheduleCanvasDrag'
 import { useScheduleScrollbar } from '../controller/useScheduleScrollbar'
+import { useScheduleSelection } from '../controller/useScheduleSelection'
 
 defineOptions({
   name: 'ReservationSchedule',
@@ -32,6 +33,8 @@ const scheduleGridStyle = computed<Record<string, string>>(() => {
 
 const scheduleGridWidth = computed<number>(() => props.model.grid.widthPx)
 const scheduleScrollStep = computed<number>(() => props.model.grid.tableColumnWidthPx)
+const scheduleModel = toRef(props, 'model')
+const scheduleSelection = toRef(props, 'selection')
 
 const {
   handleScrollbarKeydown,
@@ -56,11 +59,29 @@ const {
 })
 
 const {
+  canStartCanvasDrag,
+  handleSelectionPointerCancel,
+  handleSelectionPointerDown,
+  handleSelectionPointerMove,
+  handleSelectionPointerUp,
+  hasActiveSelection,
+  selectionView,
+} = useScheduleSelection({
+  gridRef,
+  model: scheduleModel,
+  selection: scheduleSelection,
+  updateSelection: (selection): void => {
+    emit('updateSelection', selection)
+  },
+})
+
+const {
   handleCanvasPointerDown,
   handleCanvasPointerMove,
   scheduleClass,
   stopCanvasDrag,
 } = useScheduleCanvasDrag({
+  canStartDrag: canStartCanvasDrag,
   setViewportScroll,
   viewportRef,
 })
@@ -112,12 +133,12 @@ const getEventAriaLabel = (event: ReservationScheduleProps['model']['events'][nu
 
 const currentTimeLabelStyle = computed<Record<string, string>>(() => ({
   left: `${scrollbarMetrics.value.scrollLeft}px`,
-  top: `${props.model.currentTime?.offsetPx ?? 0}px`,
+  top: `${props.currentTime?.offsetPx ?? 0}px`,
 }))
 
 const currentTimeLineStyle = computed<Record<string, string>>(() => ({
   left: `${scrollbarMetrics.value.scrollLeft + props.model.grid.timeAxisWidthPx}px`,
-  top: `${props.model.currentTime?.offsetPx ?? 0}px`,
+  top: `${props.currentTime?.offsetPx ?? 0}px`,
 }))
 
 const handleDecreaseScale = (): void => {
@@ -127,21 +148,45 @@ const handleDecreaseScale = (): void => {
 const handleIncreaseScale = (): void => {
   emit('increaseScale')
 }
+
+const handleCreateReservation = (): void => {
+  if (!props.selection)
+    return
+
+  emit('createReservation', props.selection)
+}
+
+const handleViewportPointerCancel = (event: PointerEvent): void => {
+  handleSelectionPointerCancel(event)
+  stopCanvasDrag(event)
+}
+
+const handleViewportPointerLeave = (event: PointerEvent): void => {
+  handleSelectionPointerCancel(event)
+  stopCanvasDrag(event)
+}
+
+const handleViewportPointerUp = (event: PointerEvent): void => {
+  handleSelectionPointerUp(event)
+  stopCanvasDrag(event)
+}
 </script>
 
 <template>
   <section
     class="reservation-schedule"
-    :class="scheduleClass"
+    :class="[scheduleClass, { 'reservation-schedule--selecting': hasActiveSelection }]"
   >
     <div
       ref="viewportRef"
       class="reservation-schedule__viewport"
-      @pointercancel="stopCanvasDrag"
+      @pointercancel="handleViewportPointerCancel"
       @pointerdown="handleCanvasPointerDown"
-      @pointerleave="stopCanvasDrag"
+      @pointerdown.capture="handleSelectionPointerDown"
+      @pointerleave="handleViewportPointerLeave"
       @pointermove="handleCanvasPointerMove"
-      @pointerup="stopCanvasDrag"
+      @pointermove.capture="handleSelectionPointerMove"
+      @pointerup="handleViewportPointerUp"
       @scroll="handleViewportScroll"
     >
       <div
@@ -154,6 +199,7 @@ const handleIncreaseScale = (): void => {
         <div
           v-for="(column, columnIndex) in props.model.columns"
           :key="column.id"
+          v-memo="[column]"
           class="reservation-schedule__table-header"
           :style="getTableHeaderStyle(columnIndex)"
         >
@@ -169,6 +215,7 @@ const handleIncreaseScale = (): void => {
         <div
           v-for="(timeSlot, slotIndex) in props.model.timeSlots"
           :key="timeSlot.id"
+          v-memo="[timeSlot]"
           class="reservation-schedule__time-cell"
           :style="getTimeCellStyle(slotIndex)"
         >
@@ -179,31 +226,52 @@ const handleIncreaseScale = (): void => {
           <span
             v-for="(timeSlot, slotIndex) in props.model.timeSlots"
             :key="timeSlot.id"
+            v-memo="[timeSlot, props.model.grid.timeSlotHeightPx]"
             class="reservation-schedule__row-line"
             :style="getRowLineStyle(slotIndex)"
           />
           <span
             v-for="(column, columnIndex) in props.model.columns"
             :key="column.id"
+            v-memo="[column, props.model.grid.tableColumnWidthPx]"
             class="reservation-schedule__column-line"
             :style="getColumnLineStyle(columnIndex)"
           />
           <span
-            v-if="props.model.currentTime"
+            v-if="props.currentTime"
             class="reservation-schedule__current-time-label"
             :style="currentTimeLabelStyle"
           >
-            {{ props.model.currentTime.label }}
+            {{ props.currentTime.label }}
           </span>
           <span
-            v-if="props.model.currentTime"
+            v-if="props.currentTime"
             class="reservation-schedule__current-time"
             :style="currentTimeLineStyle"
           />
+          <div
+            v-if="selectionView"
+            class="reservation-schedule__selection"
+            :style="selectionView.style"
+          >
+            <span class="reservation-schedule__selection-label">
+              {{ selectionView.label }}
+            </span>
+            <AppButton
+              v-if="props.selection"
+              class="reservation-schedule__selection-action"
+              size="xs"
+              @click.stop="handleCreateReservation"
+              @pointerdown.stop
+            >
+              Создать
+            </AppButton>
+          </div>
 
           <AppEventCard
             v-for="event in props.model.events"
             :key="event.id"
+            v-memo="[event, props.model.grid.tableColumnWidthPx]"
             :badge="event.badge"
             :badge-appearance="event.badgeAppearance"
             class="reservation-schedule__event"

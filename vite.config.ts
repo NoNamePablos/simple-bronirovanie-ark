@@ -1,8 +1,12 @@
+import type { UserConfig } from 'vite'
 import { fileURLToPath, URL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
-export default defineConfig({
+const GITHUB_PAGES_BASE_PATH = '/simple-bronirovanie-ark/'
+
+export default defineConfig(({ command }): UserConfig => ({
+  base: command === 'build' ? GITHUB_PAGES_BASE_PATH : '/',
   plugins: [
     vue(),
   ],
@@ -18,4 +22,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

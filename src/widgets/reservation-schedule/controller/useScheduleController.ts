@@ -1,5 +1,10 @@
 import type { ComputedRef, Ref } from 'vue'
-import type { ReservationScheduleColumn, ReservationScheduleModel, ReservationScheduleScaleConfig } from '../model/reservationSchedule.types'
+import type {
+  ReservationScheduleColumn,
+  ReservationScheduleCurrentTime,
+  ReservationScheduleModel,
+  ReservationScheduleScaleConfig,
+} from '../model/reservationSchedule.types'
 import type { BookingEvent, BookingRestaurant, BookingTable } from '@/entities/booking'
 import { useNow } from '@vueuse/core'
 import { computed } from 'vue'
@@ -25,6 +30,7 @@ export interface UseScheduleControllerParams {
 }
 
 export interface UseScheduleControllerReturn {
+  currentTime: ComputedRef<ReservationScheduleCurrentTime | undefined>
   model: ComputedRef<ReservationScheduleModel>
 }
 
@@ -54,12 +60,13 @@ export const useScheduleController = (params: UseScheduleControllerParams): UseS
     interval: SCHEDULE_CURRENT_TIME_UPDATE_INTERVAL_MS,
   })
 
+  const pixelsPerMinute = computed<number>(() => getSchedulePixelsPerMinute(params.scale.value))
+
   const model = computed<ReservationScheduleModel>(() => {
     if (!params.restaurant.value)
       return createEmptyScheduleModel()
 
     const scale = params.scale.value
-    const pixelsPerMinute = getSchedulePixelsPerMinute(scale)
     const timeSlots = buildTimeScale(params.restaurant.value.openingTime, params.restaurant.value.closingTime)
     const visibleTableIds = new Set<string>(params.tables.value.map((table): string => table.id))
     const filteredEvents = filterScheduleEvents(params.events.value, visibleTableIds, params.searchValue.value)
@@ -67,20 +74,27 @@ export const useScheduleController = (params: UseScheduleControllerParams): UseS
 
     return {
       columns: columns.value,
-      currentTime: getCurrentTimeState({
-        currentDate: currentDate.value,
-        currentDayId: params.currentDayId.value,
-        pixelsPerMinute,
-        restaurant: params.restaurant.value,
-        selectedDayId: params.selectedDayId.value,
-      }),
       events: placeScheduleEvents(filteredEvents, columns.value, params.restaurant.value.openingTime, scale),
       grid,
       timeSlots,
     }
   })
 
+  const currentTime = computed<ReservationScheduleCurrentTime | undefined>(() => {
+    if (!params.restaurant.value)
+      return undefined
+
+    return getCurrentTimeState({
+      currentDate: currentDate.value,
+      currentDayId: params.currentDayId.value,
+      pixelsPerMinute: pixelsPerMinute.value,
+      restaurant: params.restaurant.value,
+      selectedDayId: params.selectedDayId.value,
+    })
+  })
+
   return {
+    currentTime,
     model,
   }
 }

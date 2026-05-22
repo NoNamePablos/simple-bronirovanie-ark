@@ -11,6 +11,11 @@
     user-select: none;
   }
 
+  &--selecting,
+  &--selecting * {
+    user-select: none;
+  }
+
   &__viewport {
     flex: 1 1 auto;
     min-height: 0;
@@ -32,6 +37,7 @@
     position: relative;
     display: grid;
     min-width: 100%;
+    cursor: crosshair;
   }
 
   &__corner {
@@ -108,6 +114,42 @@
   &__current-time-label {
     position: absolute;
     display: block;
+  }
+
+  &__selection {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    gap: $space-xs;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: $space-xs;
+    color: var(--color-brand-contrast);
+    pointer-events: auto;
+    background: color-mix(in srgb, var(--color-brand) 42%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-brand) 88%, white 12%);
+    border-radius: var(--radius-card);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, white 14%, transparent);
+  }
+
+  &__selection-label {
+    @include font-caption-semibold;
+    @include text-truncate;
+
+    max-width: 100%;
+    padding: 0 $space-xs;
+    line-height: 16px;
+    background: color-mix(in srgb, var(--color-brand) 86%, black 14%);
+    border-radius: var(--radius-card);
+  }
+
+  &__selection-action {
+    min-width: 58px;
+    color: var(--color-app-text);
+    pointer-events: auto;
+    background: var(--color-app-bg);
+    border-color: color-mix(in srgb, white 18%, transparent);
+    box-shadow: 0 4px 12px color-mix(in srgb, black 22%, transparent);
   }
 
   &__row-line {

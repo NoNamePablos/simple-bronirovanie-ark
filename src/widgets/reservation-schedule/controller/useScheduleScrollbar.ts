@@ -1,6 +1,6 @@
 import type { ComputedRef, Ref } from 'vue'
 import { useResizeObserver } from '@vueuse/core'
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 interface ScrollbarDragState {
   pointerStartX: number
@@ -50,6 +50,7 @@ export const useScheduleScrollbar = (params: UseScheduleScrollbarParams): UseSch
     scrollWidth: 0,
   })
   const scrollbarDragState = ref<null | ScrollbarDragState>(null)
+  let scrollbarMetricsFrame: null | number = null
 
   // TODO: Вернуться к виртуализации колонок, если реальные данные станут заметно тяжелее тестового набора.
   const maxScrollLeft = computed<number>(() => {
@@ -83,7 +84,7 @@ export const useScheduleScrollbar = (params: UseScheduleScrollbarParams): UseSch
 
   const scrollbarAriaValueMax = computed<number>(() => Math.round(maxScrollLeft.value))
 
-  const updateScrollbarMetrics = (): void => {
+  const readScrollbarMetrics = (): void => {
     const viewport = params.viewportRef.value
 
     if (!viewport)
@@ -94,6 +95,22 @@ export const useScheduleScrollbar = (params: UseScheduleScrollbarParams): UseSch
       scrollLeft: viewport.scrollLeft,
       scrollWidth: viewport.scrollWidth,
     }
+  }
+
+  const updateScrollbarMetrics = (): void => {
+    if (typeof window === 'undefined') {
+      readScrollbarMetrics()
+
+      return
+    }
+
+    if (scrollbarMetricsFrame !== null)
+      return
+
+    scrollbarMetricsFrame = window.requestAnimationFrame((): void => {
+      scrollbarMetricsFrame = null
+      readScrollbarMetrics()
+    })
   }
 
   const setViewportScrollLeft = (scrollLeft: number): void => {
@@ -219,14 +236,22 @@ export const useScheduleScrollbar = (params: UseScheduleScrollbarParams): UseSch
   })
 
   onMounted((): void => {
-    updateScrollbarMetrics()
+    readScrollbarMetrics()
+  })
+
+  onBeforeUnmount((): void => {
+    if (scrollbarMetricsFrame === null)
+      return
+
+    window.cancelAnimationFrame(scrollbarMetricsFrame)
+    scrollbarMetricsFrame = null
   })
 
   watch(
     () => params.contentWidth.value,
     async (): Promise<void> => {
       await nextTick()
-      updateScrollbarMetrics()
+      readScrollbarMetrics()
     },
   )
 

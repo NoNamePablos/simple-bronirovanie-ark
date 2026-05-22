@@ -3,13 +3,13 @@
   &__event-line {
     position: relative;
     overflow: hidden;
-    background: color-mix(in srgb, white 10%, transparent);
+    background: var(--color-skeleton-surface);
 
     &::after {
       position: absolute;
       inset: 0;
       content: '';
-      background: linear-gradient(90deg, transparent, color-mix(in srgb, white 14%, transparent), transparent);
+      background: linear-gradient(90deg, transparent, var(--color-skeleton-highlight), transparent);
       transform: translateX(-100%);
       animation: bookings-page-skeleton-shimmer 1.25s ease-in-out infinite;
     }
@@ -129,8 +129,8 @@
     gap: $space-xs;
     padding: 5px 4px 4px 7px;
     overflow: hidden;
-    background: color-mix(in srgb, white 8%, transparent);
-    border-left: $size-event-border solid color-mix(in srgb, white 30%, transparent);
+    background: var(--color-skeleton-event-surface);
+    border-left: $size-event-border solid var(--color-skeleton-border);
     border-radius: var(--radius-card);
 
     &--order {

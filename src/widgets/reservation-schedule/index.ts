@@ -9,6 +9,7 @@ export type {
   ReservationScheduleModel,
   ReservationScheduleProps,
   ReservationScheduleScaleConfig,
+  ReservationScheduleSelection,
   ReservationScheduleTimeSlot,
 } from './model/reservationSchedule.types'
 export {

@@ -44,9 +44,17 @@ export interface ReservationScheduleCurrentTime {
   offsetPx: number
 }
 
+export interface ReservationScheduleSelection {
+  endMinutes: number
+  endTime: string
+  startMinutes: number
+  startTime: string
+  tableIds: string[]
+  tableLabels: string[]
+}
+
 export interface ReservationScheduleModel {
   columns: ReservationScheduleColumn[]
-  currentTime?: ReservationScheduleCurrentTime
   events: ReservationScheduleEvent[]
   grid: ReservationScheduleGrid
   timeSlots: ReservationScheduleTimeSlot[]
@@ -54,12 +62,16 @@ export interface ReservationScheduleModel {
 
 export interface ReservationScheduleProps {
   decreaseScaleDisabled?: boolean
+  currentTime?: ReservationScheduleCurrentTime
   increaseScaleDisabled?: boolean
   model: ReservationScheduleModel
+  selection?: null | ReservationScheduleSelection
   showScaleControl?: boolean
 }
 
 export interface ReservationScheduleEmits {
+  createReservation: [selection: ReservationScheduleSelection]
   decreaseScale: []
   increaseScale: []
+  updateSelection: [selection: null | ReservationScheduleSelection]
 }

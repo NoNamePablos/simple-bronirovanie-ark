@@ -16,6 +16,10 @@ $theme-dark-colors: (
   color-event-warning: #ff7043,
   color-scale-panel: #222222,
   color-badge-success-bg: #4ac99b52,
+  color-skeleton-surface: #ffffff1a,
+  color-skeleton-highlight: #ffffff24,
+  color-skeleton-event-surface: #ffffff14,
+  color-skeleton-border: #ffffff4d,
 );
 
 $theme-light-colors: (
@@ -36,4 +40,8 @@ $theme-light-colors: (
   color-event-warning: #c9471f,
   color-scale-panel: #ffffff,
   color-badge-success-bg: #2ea87852,
+  color-skeleton-surface: #00000014,
+  color-skeleton-highlight: #ffffffb8,
+  color-skeleton-event-surface: #0000000f,
+  color-skeleton-border: #0000002e,
 );
