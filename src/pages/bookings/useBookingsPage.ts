@@ -45,10 +45,6 @@ const getDateSubtitle = (date: DateSwitcherItem, currentDayId: string | undefine
   return date.weekday
 }
 
-/**
- * Page-controller связывает store, features и widgets.
- * Компонент страницы остается композитором, а расчеты props не растекаются по SFC.
- */
 export const useBookingsPage = (): BookingsPageController => {
   const bookingStore = useBookingStore()
   const {

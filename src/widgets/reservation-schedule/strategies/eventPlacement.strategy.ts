@@ -43,10 +43,6 @@ const isOverlapping = (first: BookingEvent, second: BookingEvent): boolean => {
   return first.startMinutes < getPlacementEndMinutes(second) && second.startMinutes < getPlacementEndMinutes(first)
 }
 
-/**
- * Правило наложения: событие, которое стартует внутри другого события,
- * визуально уходит следующим слоем со смещением от родительской карточки.
- */
 const isStartedInsideEvent = (event: BookingEvent, parentEvent: BookingEvent): boolean => {
   return parentEvent.startMinutes < event.startMinutes && event.startMinutes < getPlacementEndMinutes(parentEvent)
 }
@@ -103,10 +99,6 @@ const isWithinIntersectionWindow = (first: BookingEvent, second: BookingEvent): 
   return getStartDistanceMinutes(first, second) <= SCHEDULE_INTERSECTION_WINDOW_MINUTES
 }
 
-/**
- * Правило пересечения: близкие старты в окне +-30 минут делят доступную ширину
- * на соседние lane, а вложенные наложения продолжают работать внутри lane.
- */
 const hasCloseStartIntersection = (first: BookingEvent, second: BookingEvent): boolean => {
   return isOverlapping(first, second) && isWithinIntersectionWindow(first, second)
 }
@@ -319,11 +311,7 @@ const mapEventsByTableId = (events: BookingEvent[]): Map<string, BookingEvent[]>
   return eventsByTableId
 }
 
-/**
- * Стратегия раскладки считает геометрию карточек в колонках столов.
- * Правила повторяют макет: раннее событие остается основным слоем,
- * а близкие пересечения делятся на равные lane внутри текущего слоя.
- */
+// TODO: Разнести правила наложений по отдельным стратегиям, если появятся новые кейсы в макете.
 export const placeScheduleEvents = (
   events: BookingEvent[],
   columns: ReservationScheduleColumn[],

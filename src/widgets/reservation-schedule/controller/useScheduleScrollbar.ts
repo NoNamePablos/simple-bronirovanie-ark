@@ -14,13 +14,9 @@ export interface ScrollbarMetrics {
 }
 
 export interface UseScheduleScrollbarParams {
-  /** Полная ширина grid-контента; изменение значения пересчитывает thumb. */
   contentWidth: ComputedRef<number>
-  /** Grid используется для ResizeObserver, когда меняется ширина/высота расписания. */
   gridRef: Ref<HTMLElement | null>
-  /** Шаг клавиатурной прокрутки: обычно равен ширине одной колонки стола. */
   scrollStepPx: ComputedRef<number>
-  /** Scroll-container с нативной прокруткой, скрытой визуально через CSS. */
   viewportRef: Ref<HTMLElement | null>
 }
 
@@ -45,10 +41,6 @@ const clampNumber = (value: number, min: number, max: number): number => {
   return Math.min(Math.max(value, min), max)
 }
 
-/**
- * Синхронизирует скрытую native-прокрутку расписания с кастомным scrollbar полотна.
- * Вся геометрия берется из реального DOM, поэтому контроллер устойчив к resize и смене масштаба.
- */
 export const useScheduleScrollbar = (params: UseScheduleScrollbarParams): UseScheduleScrollbarReturn => {
   const scrollbarTrackRef = ref<HTMLElement | null>(null)
   const scrollbarThumbRef = ref<HTMLElement | null>(null)
@@ -59,6 +51,7 @@ export const useScheduleScrollbar = (params: UseScheduleScrollbarParams): UseSch
   })
   const scrollbarDragState = ref<null | ScrollbarDragState>(null)
 
+  // TODO: Вернуться к виртуализации колонок, если реальные данные станут заметно тяжелее тестового набора.
   const maxScrollLeft = computed<number>(() => {
     return Math.max(scrollbarMetrics.value.scrollWidth - scrollbarMetrics.value.clientWidth, 0)
   })

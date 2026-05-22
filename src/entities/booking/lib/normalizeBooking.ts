@@ -107,10 +107,6 @@ const normalizeEvents = (tables: BookingTableDto[]): BookingEvent[] => {
   ])
 }
 
-/**
- * Превращает внешний API-ответ в доменную модель модуля.
- * После этого слоя компоненты не работают с DTO-полями вроде `start_time`.
- */
 export const normalizeBookingSchedule = (dto: BookingResponseDto): BookingSchedule => ({
   availableDays: dto.available_days.map((day): BookingSchedule['availableDays'][number] => ({
     date: formatDayMonth(day),

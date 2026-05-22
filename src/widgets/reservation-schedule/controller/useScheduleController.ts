@@ -15,23 +15,16 @@ import {
 import { getCurrentTimeState, placeScheduleEvents } from '../strategies'
 
 export interface UseScheduleControllerParams {
-  /** Выбранный день из API, нужен для показа live-линии только на текущей дате. */
   currentDayId: ComputedRef<string | undefined>
-  /** Уже отфильтрованные по выбранной дате доменные события. */
   events: ComputedRef<BookingEvent[]>
-  /** Данные ресторана: рабочие часы и timezone управляют временной шкалой. */
   restaurant: ComputedRef<BookingRestaurant | null>
-  /** Текущий масштаб таблицы, влияет на ширину колонок и высоту временных слотов. */
   scale: ComputedRef<ReservationScheduleScaleConfig>
-  /** Поисковая строка применяется на уровне view-model, не меняя исходные данные store. */
   searchValue: Ref<string>
   selectedDayId: ComputedRef<string>
-  /** Видимые столы после фильтра по зонам. */
   tables: ComputedRef<BookingTable[]>
 }
 
 export interface UseScheduleControllerReturn {
-  /** Полная view-model для отрисовки таблицы расписания. */
   model: ComputedRef<ReservationScheduleModel>
 }
 
@@ -55,10 +48,6 @@ const mapTablesToColumns = (tables: BookingTable[]): ReservationScheduleColumn[]
   }))
 }
 
-/**
- * Controller виджета расписания собирает стабильную view-model из доменных данных:
- * шкалу времени, колонки, события с геометрией, фильтрацию и live-линию текущего времени.
- */
 export const useScheduleController = (params: UseScheduleControllerParams): UseScheduleControllerReturn => {
   const columns = computed<ReservationScheduleColumn[]>(() => mapTablesToColumns(params.tables.value))
   const currentDate = useNow({

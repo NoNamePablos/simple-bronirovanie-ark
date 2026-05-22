@@ -9,9 +9,7 @@ interface CanvasDragState {
 }
 
 export interface UseScheduleCanvasDragParams {
-  /** Scroll-container, который двигается при drag-pan жесте. */
   viewportRef: Ref<HTMLElement | null>
-  /** Общий setter прокрутки, переиспользуемый с контроллером кастомного scrollbar. */
   setViewportScroll: (scrollLeft: number, scrollTop: number) => void
 }
 
@@ -27,10 +25,6 @@ const isCanvasDragTarget = (target: EventTarget | null): boolean => {
   return target instanceof HTMLElement
 }
 
-/**
- * Добавляет drag-pan поведение полотна без вмешательства в геометрию событий.
- * Контроллер хранит только pointer-сессию и делегирует изменение scroll наружу.
- */
 export const useScheduleCanvasDrag = (params: UseScheduleCanvasDragParams): UseScheduleCanvasDragReturn => {
   const canvasDragState = ref<CanvasDragState | null>(null)
   const isCanvasDragging = ref<boolean>(false)
